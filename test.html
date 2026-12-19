@@ -85,7 +85,7 @@ canvas#fw{z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-eve
 .nav{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .go{background:var(--spark);color:#1a1300;font-size:30px;padding:14px 40px}
 .ghost{background:#24304a;color:var(--ink);font-size:26px}
-.rounds{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.setp{margin:22px auto 0;padding:14px 22px 20px;border:1px solid rgba(255,255,255,.15);border-radius:18px;background:rgba(255,255,255,.04);max-width:1100px}.setp .lbl{margin-top:14px}.rounds{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
 .rounds span{background:var(--card);border-radius:99px;padding:6px 18px;font-weight:700;font-size:26px}
 .prog{color:var(--dim);font-weight:700;font-size:28px}
 .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:26px auto 0;max-width:1400px}
@@ -320,15 +320,17 @@ function draw(){
   <p class="sub">Acht rondes vol vossen, prinsen, oliebollen en vuurwerk, plus een finale waarin alles kan kantelen. Voor jong en oud.</p>
   <div class="lbl">Teams (tik om de naam te veranderen)</div>
   <div class="setup">${S.t.map((t,i)=>`<input id="tn${i}" style="--c:${COLS[i]}" value="${esc(t.n)}" aria-label="Naam team ${i+1}">`).join("")}</div>
-  <div class="nav" style="margin-top:14px">${S.t.length>2?`<button class="ghost" id="less">− team</button>`:""}${S.t.length<4?`<button class="ghost" id="more">+ team</button>`:""}
-  <button class="ghost" id="shot" aria-pressed="${!!S.shots}">🥃 Shotjes: ${S.shots?"aan":"uit"}</button>
-  <button class="ghost" id="rsh" aria-pressed="${S.rshow!==0}">🔥 Roastshow na elke ronde: ${S.rshow!==0?"aan":"uit"}</button>
+  <div class="nav" style="margin-top:14px">${S.t.length>2?`<button class="ghost" id="less">− team</button>`:""}${S.t.length<4?`<button class="ghost" id="more">+ team</button>`:""}</div>
+  <div class="nav">${S.at?`<button class="go" id="resume">Verder met ronde ${S.at.r+1}</button><button class="ghost" id="again">Nieuwe quiz (stand op 0)</button>`:`<button class="go" id="next">Start de quiz</button>`}<button class="ghost" id="fs">Volledig scherm</button><button class="ghost" id="set" aria-expanded="${!!S.set}">⚙️ Instellingen</button></div>
+  ${S.set?`<div class="setp"><div class="lbl">Bedenktijd per vraag</div>
+  <div class="nav" style="margin-top:6px"><span class="seg" role="group" aria-label="Bedenktijd">${[15,30].map(s=>`<button class="${S.secs===s?"on":""}" data-s="${s}">${s} sec</button>`).join("")}</span></div>
+  <div class="lbl">Onderdelen</div>
+  <div class="nav" style="margin-top:6px"><button class="ghost" id="shot" aria-pressed="${!!S.shots}">🥃 Shotjes: ${S.shots?"aan":"uit"}</button>
+  <button class="ghost" id="rsh" aria-pressed="${S.rshow!==0}">🔥 Roastshow: ${S.rshow!==0?"aan":"uit"}</button>
   <button class="ghost" id="vch" aria-pressed="${S.voice!==0}">🗣️ Voorleesstem: ${S.voice!==0?"aan":"uit"}</button>
-  <button class="ghost" id="ith" aria-pressed="${S.intro!==0}">🎬 Tv-opening: ${S.intro!==0?"aan":"uit"}</button>
-  <span class="seg" role="group" aria-label="Bedenktijd">${[15,30].map(s=>`<button class="${S.secs===s?"on":""}" data-s="${s}">${s} sec</button>`).join("")}</span></div>
-  <div class="nav">${S.at?`<button class="go" id="resume">Verder met ronde ${S.at.r+1}</button><button class="ghost" id="again">Nieuwe quiz (stand op 0)</button>`:`<button class="go" id="next">Start de quiz</button>`}<button class="ghost" id="fs">Volledig scherm</button></div>
-  <div class="nav" style="margin-top:14px"><button class="ghost" id="pick" aria-expanded="${!!S.pick}">Ronde kiezen</button></div>
-  ${S.pick?`<div class="rounds">${R.map((r,i)=>`<button data-r="${i}">Ronde ${i+1}</button>`).join("")}</div>`:""}
+  <button class="ghost" id="ith" aria-pressed="${S.intro!==0}">🎬 Tv-opening: ${S.intro!==0?"aan":"uit"}</button></div>
+  <div class="lbl">Direct naar ronde</div>
+  <div class="rounds" style="margin-top:6px">${R.map((r,i)=>`<button data-r="${i}">${i+1}. ${esc(r.n)}</button>`).join("")}</div></div>`:""}
   <p class="hint">Zo werkt het: elk team schrijft de antwoorden op. Na elke ronde komen de antwoorden in beeld en tikt de quizmaster per antwoord aan welke teams het fout hadden. Die krijgen geen punt, maar wel een roast.</p>`;
   fwStart(.6);
  }else if(S.v==="round"){
@@ -566,8 +568,8 @@ document.addEventListener("click",e=>{
  else if(b.id==="unrev"){S.fin.done=0;draw()}
  else if(b.id==="home"){S.at={v:S.v,r:S.r,q:S.q,show:S.show};S.v="start";draw()}
  else if(b.id==="resume"){Object.assign(S,S.at);S.at=null;draw()}
- else if(b.id==="pick"){S.pick=!S.pick;draw()}
- else if(b.dataset.r){S.at=null;S.pick=0;S.r=+b.dataset.r;S.v="round";S.q=0;S.show=0;draw()}
+ else if(b.id==="set"){S.set=!S.set;draw()}
+ else if(b.dataset.r){S.at=null;S.set=0;S.r=+b.dataset.r;S.v="round";S.q=0;S.show=0;draw()}
  else if(b.id==="fs"){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;try{const p=f&&f.call(d);p&&p.catch&&p.catch(()=>{})}catch(_){}}
  else if(b.id==="more"){S.t.push(mk(NAMES[S.t.length]));draw()}
  else if(b.id==="less"){S.t.pop();draw()}
