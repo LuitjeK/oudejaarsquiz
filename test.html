@@ -464,11 +464,11 @@ const vOn=()=>S.voice!==0&&"speechSynthesis" in window;
 let nlV=null;function pickV(){try{const v=speechSynthesis.getVoices();nlV=v.find(x=>/^nl[-_]NL/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}catch(e){}}
 let vInit=false;
 function hush(){try{vInit&&speechSynthesis.cancel()}catch(e){}}
-function say(t,queue,delay){if(!vOn())return;const go=()=>{try{if(!vInit){vInit=true;pickV();speechSynthesis.onvoiceschanged=pickV}if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\s+/g," ").trim());u.lang="nl-NL";if(nlV)u.voice=nlV;u.rate=1.02;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}};delay?setTimeout(go,delay):go()}
+function say(t,queue,delay){if(!vOn())return;const go=()=>{try{if(!vInit){vInit=true;pickV();speechSynthesis.onvoiceschanged=pickV}if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\s+/g," ").replace(/roast/gi,"roost").trim());u.lang="nl-NL";if(nlV)u.voice=nlV;u.rate=1.02;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}};delay?setTimeout(go,delay):go()}
 let introDone=-1,pendRS=false,itT=[];
 function introMaybe(){if(S.v!=="round"||S.intro===0||introDone===S.r)return;introDone=S.r;showIntro()}
 function showIntro(){const o=$("intro"),r=R[S.r];itT.forEach(clearTimeout);itT=[];o.innerHTML=`<div class="rbox"><div class="kick">Ronde ${S.r+1} van ${R.length}</div><div class="cdn" id="icd"></div><h2 class="title itl hide" id="itl">${esc(r.n)}</h2></div>`;o.hidden=false;
- const c=$("icd");let n=3;const step=()=>{if(o.hidden)return;if(n>0){c.textContent=n;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");tone(n===1?880:660,.2,.25,"triangle");n--;itT.push(setTimeout(step,calm?0:750))}else{c.style.display="none";const t=$("itl");t.classList.remove("hide");t.classList.add("boom");jingle();say("Ronde "+(S.r+1)+". "+r.n,0,600);itT.push(setTimeout(introClose,calm?300:2600))}};itT.push(setTimeout(step,250))}
+ const c=$("icd");let n=3;const step=()=>{if(o.hidden)return;if(n>0){c.textContent=n;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");tone(n===1?880:660,.2,.25,"triangle");n--;itT.push(setTimeout(step,calm?0:750))}else{c.style.display="none";const t=$("itl");t.classList.remove("hide");t.classList.add("boom");jingle();itT.push(setTimeout(introClose,calm?300:2600))}};itT.push(setTimeout(step,250))}
 function jingle(){[523,659,784,1047,1319].forEach((f,k)=>tone(f,.5,.16,"triangle",k*.09));setTimeout(()=>crash(),450)}
 function introClose(){itT.forEach(clearTimeout);itT=[];$("intro").hidden=true}
 let wl=null;async function wake(){try{if("wakeLock" in navigator&&(!wl||wl.released)&&document.visibilityState==="visible")wl=await navigator.wakeLock.request("screen")}catch(e){}}
