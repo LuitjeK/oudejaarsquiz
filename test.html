@@ -413,7 +413,7 @@ function draw(){
  }
  snap();fit();requestAnimationFrame(fit);
 }
-function toggleOk(i){const k=S.r+"-"+S.q,a=S.ok[k]||(S.ok[k]=S.t.map((t,x)=>x)),j=a.indexOf(i);if(j<0){a.push(i);tone(660,.12,.2,"triangle");tone(990,.18,.2,"triangle",.09)}else{a.splice(j,1);S.lb=i;drum(calm?0:.35);setTimeout(sad,400)}draw();if(j>=0){const p=document.querySelector(".burns p:not(.old)");p&&say(p.textContent,0,700)}}
+function toggleOk(i){const k=S.r+"-"+S.q,a=S.ok[k]||(S.ok[k]=S.t.map((t,x)=>x)),j=a.indexOf(i);if(j<0){a.push(i);tone(660,.12,.2,"triangle");tone(990,.18,.2,"triangle",.09)}else{a.splice(j,1);S.lb=i;drum(calm?0:.35);setTimeout(sad,400)}draw();}
 function drum(d){if(!ac)return;const n=Math.floor(d/.045);for(let k=0;k<n;k++){const t=k*.045,b=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type="bandpass";f.frequency.value=900;f.Q.value=.8;g.gain.value=.15+.6*k/n;src.connect(f).connect(g).connect(ac.destination);src.start(ac.currentTime+t)}}
 function crash(){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*1.6,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,4);
@@ -481,7 +481,7 @@ function midTick(){const rem=midTo-Date.now(),c=$("mc"),m=$("ms");if(!c)return;
  else{c.classList.remove("long");if(sec!==midLast){midLast=sec;c.textContent=sec;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");m.textContent=sec>10?"Glazen vullen, iedereen erbij!":"Hardop meetellen!";if(sec<=10)tone(sec<=3?1200:880,.18,.3,"square")}}}
 function midClose(){$("mid").hidden=true;$("mid").classList.remove("party");cv.style.zIndex="";clearInterval(midT);midT=0;if(midDone)setTimeout(()=>{if(S.v!=="end")fwStop()},6000);draw()}
 setInterval(()=>{const d=new Date();if(d.getMonth()===11&&d.getDate()===31&&d.getHours()===23&&d.getMinutes()===59&&!window.__midA&&$("mid").hidden&&!midT){window.__midA=1;midOpen()}},1000);
-function roastMe(){clearTimeout(rsT);const [n,l]=nextRoast(),o=$("rov");delete o.dataset.show;o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><div class="kick">De roast van</div><h2 class="title rn">${esc(n)}</h2><p class="rl">${esc(l)}</p><p class="hint">Tik om verder te gaan</p></div>`;o.hidden=false;o.classList.remove("boom");void o.offsetWidth;o.classList.add("boom");drum(calm?0:.6);setTimeout(sad,700);say("De roast van "+n+". "+l,0,900)}
+function roastMe(){clearTimeout(rsT);const [n,l]=nextRoast(),o=$("rov");delete o.dataset.show;o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><div class="kick">De roast van</div><h2 class="title rn">${esc(n)}</h2><p class="rl">${esc(l)}</p><p class="hint">Tik om verder te gaan</p></div>`;o.hidden=false;o.classList.remove("boom");void o.offsetWidth;o.classList.add("boom");drum(calm?0:.6);setTimeout(sad,700)}
 function burnLine(i){if(!S.wb)S.wb={};if(S.wn==null)S.wn=0;if(S.wo==null)S.wo=Math.random()*WRONG.length|0;const k=S.r+"-"+S.q+"-"+i;if(!S.wp||S.wp.length!==WRONG.length)S.wp=WRONG.map((_,x)=>x).sort(()=>Math.random()-.5);if(S.wb[k]==null)S.wb[k]=S.wp[(S.wo+S.wn++)%WRONG.length];return WRONG[S.wb[k]]}
 const pick=(a,k)=>a[((k*7919)>>>0)%a.length];
 const fill=(t,o)=>t.replace(/\{(\w)\}/g,(m,c)=>o[c]).replace(/(<span[^>]*>)[Dd]e ([^<]*<\/span>),/g,"$1$2,").replace(/^(<span[^>]*>)?de /,(m,x)=>(x||"")+"De ");
@@ -507,14 +507,14 @@ function reveal(sc,mx,lead){rv.forEach(clearTimeout);rv=[];const D=calm?0:1600;
  rv.push(setTimeout(()=>{crash();fwBurst();sc.forEach(x=>{const f=$("fl"+x.i),c=$("ct"+x.i),p=$("pl"+x.i);if(!f)return;p.classList.remove("hide");f.style.width=(x.now/mx*100)+"%";
   const t0=performance.now(),dur=calm?0:1200;(function up(t){const k=dur?Math.min(1,(t-t0)/dur):1;c.textContent=Math.round(x.old+(x.now-x.old)*k);if(k<1)requestAnimationFrame(up)})(t0)});
   rv.push(setTimeout(()=>{if(!$("vd"))return;vd.classList.remove("hide");vd.classList.add("boom");lead.length<sc.length&&lead.forEach(x=>$("fl"+x.i)?.parentNode.classList.add("crown"));revealed=true;bar();
-  const ps=[...document.querySelectorAll("#ro p")];ps.forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");say(p.textContent,1);if(k===1&&lead.length<sc.length)sad()},calm?0:900+k*1600)))},calm?0:1300))},D))}
+  const ps=[...document.querySelectorAll("#ro p")];ps.forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");if(k===1&&lead.length<sc.length)sad()},calm?0:900+k*1600)))},calm?0:1300))},D))}
 function finReveal(){if(!S.t.some((t,i)=>num(S.fin.g[i])!==null)){const g=$("g0");g&&g.focus();return}
  stopT();const b=$("rev");if(b){b.disabled=true;b.textContent="Spanning…"}drum(calm?0:2.2);
  rv.forEach(clearTimeout);rv=[];rv.push(setTimeout(()=>{S.fin.done=1;crash();fwBurst();confetti(160);draw()},calm?0:2300))}
 function grand(one){rv.forEach(clearTimeout);rv=[];const cdn=$("cdn");let n=3;
  const step=()=>{if(!$("cdn"))return;if(n>0){cdn.textContent=n;cdn.classList.remove("pop");void cdn.offsetWidth;cdn.classList.add("pop");tone(n===1?880:660,.25,.25,"triangle");n--;rv.push(setTimeout(step,calm?0:1000))}
   else{drum(calm?0:1.6);rv.push(setTimeout(()=>{if(!$("win"))return;$("cd").classList.add("hide");$("cd").style.display="none";const w=$("win");w.classList.remove("hide");w.classList.add("boom");crash();confetti(320);fwStart(2);
-   [...document.querySelectorAll("#ro p")].forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");say(p.textContent,1);if(k===1&&one)sad()},calm?0:1600+k*1700)))},calm?0:1700))}};
+   [...document.querySelectorAll("#ro p")].forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");if(k===1&&one)sad()},calm?0:1600+k*1700)))},calm?0:1700))}};
  step()}
 let roastSnd=-1;
 function scaleApp(){const a=$("app");if(!a)return;const vw=innerWidth,vh=innerHeight;let W,H;if(vw/vh>=1600/900){H=900;W=Math.round(900*vw/vh)}else{W=1600;H=Math.round(1600*vh/vw)}const k=vw/W;a.style.width=W+"px";a.style.height=H+"px";a.style.transform=`translate(-50%,-50%) scale(${k})`}
