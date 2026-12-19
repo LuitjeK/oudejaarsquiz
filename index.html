@@ -312,8 +312,8 @@ function clock(n){if(!ac)return;const hi=n%2===0,urgent=n<=3;
 function beep(){tone(523,.25,.3,"triangle");tone(392,.3,.3,"triangle",.22);tone(262,1.1,.35,"triangle",.48)}
 let tT=30;function paintT(){const el=$("tm");if(!el)return;const f=left/tT;
  el.querySelector("circle.f").style.strokeDashoffset=String(283*(1-f));
- el.querySelector("text").textContent=left>0?left:"Tijd!";el.classList.toggle("low",left<=10);el.classList.toggle("shake",left>0&&left<=3)}
-function runT(T){stopT();tT=T||S.secs;left=tT;paintT();tmr=setInterval(()=>{left--;paintT();if(left>0&&left<=10)clock(left);if(left<=0){stopT();beep();const n=$("next");n&&n.classList.add("pulse")}},1000)}
+ el.querySelector("text").textContent=left>0?left:"Tijd!";el.classList.toggle("low",left<=5);el.classList.toggle("shake",left>0&&left<=3)}
+function runT(T){stopT();tT=T||S.secs;left=tT;paintT();tmr=setInterval(()=>{left--;paintT();if(left>0&&left<=5)clock(left);if(left<=0){stopT();beep();const n=$("next");n&&n.classList.add("pulse")}},1000)}
 function bar(){
  const h=$("hdr");
  if(!playing()&&S.v!=="end"){h.innerHTML="";return}
