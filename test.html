@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEST – De grote oudejaarsquiz</title>
+<meta name="claude:search" content="Een oud-en-nieuwquiz voor op de tv met een vossen- en prinsenthema, waarin twee tot vier zelf benoemde teams tegen elkaar spelen. De quizmaster klikt door acht rondes en een finale met vragen voor volwassenen en kinderen, met een timer per vraag, muziekvragen via een eigen playlist, shotjesmomenten, meerkeuzevragen en wist-je-datjes, de antwoorden na elke ronde en per antwoord punten voor de teams die het goed hadden, plus een shotjes-joker en een spannende tussenstand. Nachtelijke stijl met vuurwerk, in de trant van een pubquiz of familiespel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1622;--card:#182235;--ink:#f4f1ea;--dim:#a9b3c4;--vos:#ff7a2f;--prins:#4cc3ff;--spark:#ffe27a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.45 Nunito,system-ui,sans-serif;height:100vh;height:100dvh;position:relative}
+#app{position:absolute;left:50%;top:50%;width:1600px;height:900px;display:flex;flex-direction:column;transform-origin:center center;overflow:hidden;background:var(--bg)}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:56px;padding:12px 22px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:nowrap;gap:12px 18px;justify-content:center;align-items:center;padding:10px 30px;background:#0a0f18;flex:none}
+.team{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#141d2d;border-radius:18px;padding:0 24px;flex:0 1 380px;border-top:5px solid var(--c)}
+.tname{font-family:Fredoka;font-size:38px;font-weight:700;color:var(--c)}
+.pts{font-family:Fredoka;font-weight:700;font-size:62px;min-width:1.4em;text-align:center}
+.pm{background:#24304a;color:var(--ink);padding:4px 14px;font-size:26px}
+.jk{background:transparent;color:var(--dim);border:2px solid #34405a;font-size:18px;padding:4px 12px}
+.jk.on{background:var(--spark);color:#1a1300;border-color:var(--spark)}
+.jk.used{opacity:.4;cursor:default}
+header:empty{display:none}
+
+.home{background:#24304a;color:var(--ink);font-size:32px;padding:8px 26px;min-height:72px}
+.rounds button{background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font-weight:700;font-size:22px;min-height:52px}.rounds button:hover{background:#24304a}
+</style>
+<div id="app"><header id="hdr"></header>
+
+<style>
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+canvas#fw{z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage{width:calc(100% - 60px);text-align:center;position:absolute;z-index:3;left:50%;top:calc(50% - 40px);transform:translate(-50%,-50%);transform-origin:center center}
+.kick{color:var(--spark);font-weight:800;font-size:30px;margin-bottom:12px}
+.title{font-size:110px;font-weight:700}
+.title .a{color:var(--vos)}.title .b{color:var(--spark)}
+.hero{width:300px;height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(0 10px 30px #ff7a2f33)}
+.setup{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.setup input{font:inherit;font-size:24px;font-weight:800;padding:10px 12px;border-radius:12px;border:3px solid var(--c);background:#141d2d;color:var(--ink);width:12em;text-align:center}
+.lbl{color:var(--dim);font-weight:700;font-size:26px;margin-top:12px}
+.sub{color:var(--dim);font-size:30px;margin:18px auto 0;max-width:1100px}
+.q{font-size:80px;font-weight:700;margin:6px auto 0;max-width:34ch}
+.emoji{font-size:161px;line-height:1.1;margin:10px 0}
+.badge{display:inline-block;background:var(--spark);color:#1a1300;font-weight:800;border-radius:99px;padding:6px 18px;font-size:26px;margin-bottom:10px}
+.badge.mu{background:#ff6fae;color:#2a0616}
+.go.mus{background:#ff6fae;color:#2a0616}
+.cue{display:inline-block;margin:6px auto 4px;background:#141d2d;border:2px dashed #ff6fae;border-radius:12px;padding:6px 14px;color:var(--ink);font-weight:700;font-size:28px}
+.shot{display:flex;gap:18px;align-items:center;justify-content:center;max-width:1300px;margin:18px auto 0;background:#2a0616;border:3px solid #ff6fae;border-radius:22px;padding:14px 22px;text-align:left}
+.glass{font-size:80px;animation:tilt 1.2s ease-in-out infinite}@keyframes tilt{50%{transform:rotate(-18deg)}}
+.sh{font-family:Fredoka;font-size:51px;color:#ff6fae}.sw{margin:0;font-weight:800;font-size:32px}.sy{margin:2px 0 0;color:var(--dim)}.kid{margin:4px 0 0;font-size:24px;color:var(--dim)}
+.badge.sv{background:#ff6fae;color:#2a0616;margin-left:6px}
+.sdrink{margin:12px auto 0;max-width:1300px;background:#2a0616;border:2px solid #ff6fae;border-radius:14px;padding:8px 14px;font-weight:800;font-size:32px}
+.glass.big{font-size:120px;animation:tilt 1.2s ease-in-out infinite;margin-top:6px}
+.title.shoot{color:#ff6fae;font-size:110px}
+.sw2{font-family:Fredoka;font-size:60px;font-weight:700;margin:10px 0 0}
+.extra{font-weight:800;font-size:34px;color:var(--spark);margin:8px 0 0;animation:boom .6s cubic-bezier(.2,1.6,.4,1)}
+.sjb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}.sjb .lbl{flex-basis:100%;margin-top:0}
+.extra.fail{color:#ff6fae}
+.sjt{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;background:#141d2d;border-radius:18px;padding:10px 20px;font-weight:700;font-size:28px}
+.sjt b{color:var(--c)}
+.fire{background:#5a1a00;color:#ffd2a8}
+.rov[hidden]{display:none!important}
+.rov{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#05080e;cursor:pointer;padding:20px}
+.rbox{max-width:1500px;text-align:center}.fl{font-size:160px;animation:tilt 1s ease-in-out infinite}
+.title.rn{color:#ff7a2f;font-size:170px}.rl{font-size:68px;font-weight:800;line-height:1.25;margin:16px 0}
+.burns{max-width:1400px;margin:12px auto 0;display:grid;gap:6px}.burns p{margin:0;font-weight:800;font-size:38px;animation:slam .45s cubic-bezier(.2,1.5,.4,1)}
+.rl2{font-weight:800;font-size:38px;margin:10px 0 0}
+.aroast{display:flex;gap:36px;align-items:center;justify-content:center;max-width:1400px;margin:18px auto 0;background:#2b1203;border:3px solid #ff7a2f;border-radius:20px;padding:16px 36px;text-align:left;animation:slam .6s cubic-bezier(.2,1.5,.4,1)}
+.fl2{font-size:80px;flex:none;line-height:1}
+.rsbar{width:900px;max-width:90%;height:16px;background:#141d2d;border-radius:99px;margin:24px auto 8px;overflow:hidden}.rsbar i{display:block;height:100%;background:#ff7a2f;border-radius:99px;transition:width .25s linear}
+.rst{font-family:Fredoka;font-size:48px;color:#ff7a2f;margin-bottom:14px;font-variant-numeric:tabular-nums}.arn{font-family:Fredoka;font-size:53px;color:#ff7a2f}.arl{margin:4px 0 0;font-weight:800;font-size:36px;line-height:1.3}
+.badge.jv{background:var(--prins);color:#06202e}
+.ans{margin:20px auto 0;background:var(--card);border-radius:22px;padding:10px 30px;display:inline-block;font-family:Fredoka;font-weight:700;font-size:51px;color:var(--spark);animation:pop .35s ease}
+.note{color:var(--dim);font-size:26px;margin-top:10px}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.nav{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.go{background:var(--spark);color:#1a1300;font-size:30px;padding:14px 40px}
+.ghost{background:#24304a;color:var(--ink);font-size:26px}
+.rounds{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.rounds span{background:var(--card);border-radius:99px;padding:6px 18px;font-weight:700;font-size:26px}
+.prog{color:var(--dim);font-weight:700;font-size:28px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:26px auto 0;max-width:1400px}
+.board div{background:var(--card);border-radius:22px;padding:20px}
+.board b{display:block;font-family:Fredoka;font-size:92px}
+.tm{width:195px;display:block;margin:26px auto 0;transform:rotate(-90deg)}
+.tm circle{fill:none;stroke:#24304a;stroke-width:8}.tm circle.f{stroke:var(--spark);stroke-dasharray:283;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.tm text{transform:rotate(90deg);transform-origin:50px 50px;fill:var(--ink);font:700 28px Fredoka,sans-serif;text-anchor:middle}
+.tm.tmo{width:138px;margin-top:16px}
+.tm.low circle.f{stroke:#ff5b5b}.tm.shake{animation:sh .5s ease infinite}@keyframes sh{25%{transform:rotate(-90deg) scale(1.06)}75%{transform:rotate(-90deg) scale(.97)}}.tm.low text{fill:#ff8a8a}
+.pulse{animation:pl 1s ease infinite}@keyframes pl{50%{transform:scale(1.07)}}
+.q.sm{font-size:56px}
+.seg{display:inline-flex;background:#141d2d;border-radius:14px;padding:4px;gap:4px}.seg button{background:transparent;color:var(--dim);padding:6px 16px;min-height:52px}.seg button.on{background:var(--spark);color:#1a1300}
+.stp{display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0 4px}
+.stp input{font:700 42px Fredoka,sans-serif;width:2.6em;text-align:center;border-radius:12px;border:2px solid #34405a;background:#0f1622;color:var(--ink);padding:4px}
+.board b.mini{display:inline;font-family:Fredoka;font-size:30px;color:var(--spark)}
+.board label{display:block}
+.who{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}
+.tg{background:#141d2d;color:var(--c);border:4px solid var(--c);font-size:30px;padding:10px 32px}
+.tg.on{background:var(--c);color:#10131a}
+.tg.bad{background:#3a0d0d;border-color:#ff5b5b;color:#ff8a8a}
+.burns p.old{animation:none}
+.title.st{font-size:67px}
+.race{max-width:1400px;margin:18px auto 0;display:grid;gap:18px;text-align:left}
+.ln{font-family:Fredoka;font-weight:700;font-size:38px;color:var(--c);display:flex;gap:12px;align-items:baseline}
+.plus{color:var(--spark);font-size:.8em;transition:opacity .4s}.hide{opacity:0}
+.trk{position:relative;background:#141d2d;border-radius:16px;height:74px;overflow:hidden}
+.fill{height:100%;background:var(--c);border-radius:16px;transition:width 1.2s cubic-bezier(.2,.9,.2,1);min-width:8px}
+.cnt{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:#0f1622d9;border-radius:12px;padding:0 14px;font-family:Fredoka;font-size:62px;color:var(--ink)}
+.crown::after{content:"👑";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:51px;animation:pop .5s ease}
+.verdict{font-family:Fredoka;font-size:66px;margin-top:18px;transition:opacity .3s}
+.boom{animation:boom .7s cubic-bezier(.2,1.6,.4,1)}@keyframes boom{from{transform:scale(.3)}}
+.roast{max-width:1400px;margin:14px auto 0;display:grid;gap:10px}
+.roast p{margin:0;font-size:38px;font-weight:800;line-height:1.3;transition:opacity .3s}
+.slam{animation:slam .45s cubic-bezier(.2,1.5,.4,1)}@keyframes slam{from{transform:scale(1.6) rotate(-2deg);opacity:0}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;max-width:1500px;margin:22px auto 0}
+.op{background:var(--card);border-radius:16px;padding:12px 16px;font-size:36px;font-weight:800;text-align:left;display:flex;gap:12px;align-items:center}
+.op b{background:var(--spark);color:#1a1300;border-radius:10px;min-width:1.7em;text-align:center;font-family:Fredoka}
+.fact{max-width:1300px;margin:14px auto 0;color:var(--dim);font-size:32px}.fact b{color:var(--spark)}
+.jk.lock{opacity:.45;cursor:default}
+.guess{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:22px}
+.gb{background:var(--card);border-top:6px solid var(--c);border-radius:20px;padding:16px 24px;min-width:300px;display:grid;gap:6px;justify-items:center;position:relative}
+.gb label{color:var(--c);font-weight:800;font-family:Fredoka;font-size:30px}
+.gb input{font:700 36px Fredoka,sans-serif;width:11ch;text-align:center;border-radius:12px;border:2px solid #34405a;background:#0f1622;color:var(--ink);padding:6px}
+.gv{font-family:Fredoka;font-size:44px}.gd{color:var(--dim);font-weight:700;font-size:24px}
+.gb.win{box-shadow:0 0 0 4px var(--spark),0 0 40px #ffe27a66;animation:boom .7s cubic-bezier(.2,1.6,.4,1)}
+.x2{position:absolute;top:-16px;right:-12px;background:var(--spark);color:#1a1300;font:700 24px Fredoka;border-radius:12px;padding:2px 10px;transform:rotate(8deg)}
+.ans.big{font-size:92px}
+.cd{padding-top:40px}.cdn{font-family:Fredoka;font-weight:700;font-size:299px;color:var(--spark);line-height:1}
+.cdn.pop{animation:cdp .9s ease}@keyframes cdp{from{transform:scale(2.2);opacity:0}30%{opacity:1}}
+.title.huge{font-size:126px}
+.podium{display:flex;gap:16px;justify-content:center;align-items:flex-end;height:276px;margin:18px auto 4px;max-width:1100px}
+.pd{flex:1;max-width:300px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.pd b{font-family:Fredoka;font-size:46px}
+.pd .col{width:100%;height:var(--h);background:var(--c);border-radius:16px 16px 0 0;display:grid;place-items:start center;padding-top:8px;font:700 44px Fredoka;color:#10131a;animation:grow 1.2s cubic-bezier(.2,.9,.2,1)}
+@keyframes grow{from{height:0}}
+.pd span{font-weight:800;color:var(--c);font-size:32px}
+.wn .hero{width:260px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}.two .burns{margin-top:18px}
+#deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1.6px 1.6px at 7% 12%,#fff8,transparent),radial-gradient(1.4px 1.4px at 23% 30%,#fff6,transparent),radial-gradient(2px 2px at 41% 8%,#ffe27a99,transparent),radial-gradient(1.4px 1.4px at 58% 22%,#fff7,transparent),radial-gradient(1.8px 1.8px at 76% 10%,#fff8,transparent),radial-gradient(1.4px 1.4px at 92% 28%,#fff6,transparent),radial-gradient(1.4px 1.4px at 14% 48%,#fff5,transparent),radial-gradient(1.8px 1.8px at 86% 50%,#4cc3ff88,transparent),radial-gradient(1.4px 1.4px at 33% 60%,#fff4,transparent),radial-gradient(1.4px 1.4px at 66% 56%,#fff4,transparent);animation:tw 4s ease-in-out infinite}
+.stars.s2{background-image:radial-gradient(1.6px 1.6px at 4% 34%,#fff7,transparent),radial-gradient(1.4px 1.4px at 18% 6%,#fff6,transparent),radial-gradient(2px 2px at 50% 40%,#fff5,transparent),radial-gradient(1.4px 1.4px at 70% 34%,#ffe27a88,transparent),radial-gradient(1.6px 1.6px at 97% 8%,#fff7,transparent),radial-gradient(1.4px 1.4px at 82% 70%,#fff4,transparent),radial-gradient(1.4px 1.4px at 9% 70%,#fff4,transparent);animation-delay:-2s}
+@keyframes tw{50%{opacity:.25}}
+.sky{position:absolute;left:0;right:0;bottom:0;height:96px;background-repeat:repeat-x;background-position:left bottom;background-size:auto 96px}
+.sky::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:160px;background:linear-gradient(to top,#ff7a2f14,transparent)}
+.fox{position:absolute;bottom:40px;width:96px;animation:peek 7s ease-in-out infinite;z-index:-1}
+#deco .fox{z-index:0}.sky{z-index:1}
+.fox.fl1{left:7%;transform:rotate(-8deg)}.fox.fr1{right:7%;animation-delay:-3.5s;transform:rotate(8deg)}
+.crw{width:70px;margin:0 auto -14px;position:relative;left:2px}
+@keyframes peek{0%,100%{translate:0 56px}18%,60%{translate:0 0}70%{translate:0 56px}}
+
+#garland{flex:none;height:34px;margin-top:-4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='34'%3E%3Cpath d='M0 4 Q40 22 80 4' stroke='%23324059' stroke-width='2' fill='none'/%3E%3C/svg%3E") repeat-x;display:flex;justify-content:space-around;position:relative;z-index:2}
+#garland i{width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 12px 3px var(--c);margin-top:var(--y);animation:bulb 1.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes bulb{50%{opacity:.35;box-shadow:0 0 4px 1px var(--c)}}
+.warn{background:#c0392b!important;color:#fff!important}
+.mid.party{background:#05080e99}.mid .cdn{margin:24px 0 8px;font-size:260px;font-variant-numeric:tabular-nums}.mid .cdn.long{font-size:200px}.mid .yr{font-family:Fredoka;font-weight:700;font-size:300px;line-height:1;background:linear-gradient(90deg,#ff7a2f,#ffe27a,#4cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:boom .9s cubic-bezier(.2,1.6,.4,1)}
+.hint{color:var(--dim);font-size:24px;margin-top:22px}
+.rov.intro{z-index:22;background:radial-gradient(circle at 50% 45%,#1d2a48,#05080e 70%)}.intro .cdn{font-size:300px}.itl{font-size:190px;color:var(--spark);margin-top:10px}.intro .kick{font-size:44px}
+</style>
+<div id="rov" class="rov" hidden></div><div id="intro" class="rov intro" hidden></div><div id="mid" class="rov mid" hidden></div>
+<div id="garland" aria-hidden="true"></div>
+<main><div id="deco" aria-hidden="true"><div class="stars"></div><div class="stars s2"></div><div class="sky" style="background-image:url(&quot;data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22130%22%20viewBox%3D%220%200%20800%20130%22%3E%3Cpath%20d%3D%22M0%2057%20V51%20H11.333333333333334%20V45%20H22.666666666666668%20V39%20H45.333333333333336%20V45%20H56.66666666666667%20V51%20H68%20V57%20V130%20H0%20Z%22%20fill%3D%22%230d1526%22/%3E%3Crect%20x%3D%2212%22%20y%3D%2265%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%2238%22%20y%3D%2265%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%2212%22%20y%3D%2289%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%2238%22%20y%3D%2289%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Cpath%20d%3D%22M70%2064%20Q82.0%2048%2091.0%2044%20Q100.0%2030%20109.0%2044%20Q118.0%2048%20130%2064%20V130%20H70%20Z%22%20fill%3D%22%230b1220%22/%3E%3Crect%20x%3D%2282%22%20y%3D%2272%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22104%22%20y%3D%2272%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Cpath%20d%3D%22M132%2063%20V57%20H144.66666666666666%20V51%20H157.33333333333334%20V45%20H182.66666666666666%20V51%20H195.33333333333331%20V57%20H208%20V63%20V130%20H132%20Z%22%20fill%3D%22%230a101c%22/%3E%3Crect%20x%3D%22144%22%20y%3D%2271%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22164%22%20y%3D%2271%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22184%22%20y%3D%2271%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Cpath%20d%3D%22M208%2029%20V23%20H222.0%20V17%20H236.0%20V11%20H264.0%20V17%20H278.0%20V23%20H292%20V29%20V130%20H208%20Z%22%20fill%3D%22%230d1526%22/%3E%3Crect%20x%3D%22220%22%20y%3D%2237%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22243%22%20y%3D%2237%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22265%22%20y%3D%2237%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22220%22%20y%3D%2261%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22243%22%20y%3D%2261%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22265%22%20y%3D%2261%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22220%22%20y%3D%2285%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22243%22%20y%3D%2285%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22265%22%20y%3D%2285%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Cpath%20d%3D%22M294%2026%20L336.0%204%20L378%2026%20V130%20H294%20Z%22%20fill%3D%22%230b1220%22/%3E%3Crect%20x%3D%22306%22%20y%3D%2234%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22329%22%20y%3D%2234%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22351%22%20y%3D%2234%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22306%22%20y%3D%2258%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22329%22%20y%3D%2258%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22351%22%20y%3D%2258%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22306%22%20y%3D%2282%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22329%22%20y%3D%2282%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22351%22%20y%3D%2282%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Cpath%20d%3D%22M378%2051%20Q388.2%2047%20398.4%2041%20V27%20H425.6%20V41%20Q435.8%2047%20446%2051%20V130%20H378%20Z%22%20fill%3D%22%230b1220%22/%3E%3Crect%20x%3D%22390%22%20y%3D%2259%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22416%22%20y%3D%2259%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22390%22%20y%3D%2283%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22416%22%20y%3D%2283%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Cpath%20d%3D%22M446%2028%20V22%20H457.3333333333333%20V16%20H468.6666666666667%20V10%20H491.3333333333333%20V16%20H502.6666666666667%20V22%20H514%20V28%20V130%20H446%20Z%22%20fill%3D%22%230b1220%22/%3E%3Crect%20x%3D%22458%22%20y%3D%2236%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22484%22%20y%3D%2236%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22458%22%20y%3D%2260%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22484%22%20y%3D%2260%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22458%22%20y%3D%2284%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22484%22%20y%3D%2284%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Cpath%20d%3D%22M514%2030%20L556.0%208%20L598%2030%20V130%20H514%20Z%22%20fill%3D%22%230d1526%22/%3E%3Crect%20x%3D%22526%22%20y%3D%2238%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22549%22%20y%3D%2238%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22571%22%20y%3D%2238%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22526%22%20y%3D%2262%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22549%22%20y%3D%2262%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22571%22%20y%3D%2262%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22526%22%20y%3D%2286%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22549%22%20y%3D%2286%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22571%22%20y%3D%2286%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Cpath%20d%3D%22M600%2030%20Q613.6%2014%20623.8%2010%20Q634.0%20-4%20644.2%2010%20Q654.4%2014%20668%2030%20V130%20H600%20Z%22%20fill%3D%22%230a101c%22/%3E%3Crect%20x%3D%22612%22%20y%3D%2238%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22638%22%20y%3D%2238%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22612%22%20y%3D%2262%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22638%22%20y%3D%2262%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22612%22%20y%3D%2286%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22638%22%20y%3D%2286%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Cpath%20d%3D%22M668%2063%20L706.0%2041%20L744%2063%20V130%20H668%20Z%22%20fill%3D%22%230b1220%22/%3E%3Crect%20x%3D%22680%22%20y%3D%2271%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22700%22%20y%3D%2271%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22720%22%20y%3D%2271%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Cpath%20d%3D%22M744%2056%20Q754.4%2040%20762.2%2036%20Q770.0%2022%20777.8%2036%20Q785.6%2040%20796%2056%20V130%20H744%20Z%22%20fill%3D%22%230d1526%22/%3E%3Crect%20x%3D%22756%22%20y%3D%2264%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22774%22%20y%3D%2264%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22756%22%20y%3D%2288%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22774%22%20y%3D%2288%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Cpath%20d%3D%22M796%2044%20Q811.2%2028%20822.6%2024%20Q834.0%2010%20845.4%2024%20Q856.8%2028%20872%2044%20V130%20H796%20Z%22%20fill%3D%22%230a101c%22/%3E%3Crect%20x%3D%22808%22%20y%3D%2252%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3Crect%20x%3D%22828%22%20y%3D%2252%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22848%22%20y%3D%2252%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22808%22%20y%3D%2276%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22828%22%20y%3D%2276%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%23ffd77a%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22848%22%20y%3D%2276%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%221%22%20fill%3D%22%2316213a%22%20opacity%3D%221%22/%3E%3C/svg%3E&quot;)"></div><div class="fox fl1"><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M8 4l34 26h36l34-26-6 52-46 50-46-50z" fill="#ff7a2f"/><path d="M20 18l16 14-10 12zM100 18l-16 14 10 12z" fill="#7a2d0b"/><path d="M38 78l22 30 22-30-22 9z" fill="#fff4e8"/><path d="M16 56l22 22 22 9-30-7zM104 56l-22 22-22 9 30-7z" fill="#fff4e8"/><ellipse cx="44" cy="58" rx="6" ry="8" fill="#0f1622"/><ellipse cx="76" cy="58" rx="6" ry="8" fill="#0f1622"/><circle cx="46" cy="55" r="2" fill="#fff"/><circle cx="78" cy="55" r="2" fill="#fff"/><ellipse cx="60" cy="100" rx="7" ry="5" fill="#0f1622"/></svg></div><div class="fox fr1"><div class="crw"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M30 38l-6-30 20 14 16-20 16 20 20-14-6 30z" fill="#ffe27a"/><circle cx="60" cy="4" r="4" fill="#ff6fae"/><circle cx="24" cy="8" r="3.5" fill="#4cc3ff"/><circle cx="96" cy="8" r="3.5" fill="#4cc3ff"/></svg></div><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M8 4l34 26h36l34-26-6 52-46 50-46-50z" fill="#ff7a2f"/><path d="M20 18l16 14-10 12zM100 18l-16 14 10 12z" fill="#7a2d0b"/><path d="M38 78l22 30 22-30-22 9z" fill="#fff4e8"/><path d="M16 56l22 22 22 9-30-7zM104 56l-22 22-22 9 30-7z" fill="#fff4e8"/><ellipse cx="44" cy="58" rx="6" ry="8" fill="#0f1622"/><ellipse cx="76" cy="58" rx="6" ry="8" fill="#0f1622"/><circle cx="46" cy="55" r="2" fill="#fff"/><circle cx="78" cy="55" r="2" fill="#fff"/><ellipse cx="60" cy="100" rx="7" ry="5" fill="#0f1622"/></svg></div></div><canvas id="fw"></canvas><div class="stage" id="stage"></div></main>
+</div>
+
+
+<script>
+{
+const R=[
+{n:"Vossenronde",i:"Alles over vossen. Moeilijker dan je denkt.",qs:[
+{"m":1,"q":"Welke Noorse band vraagt zich in dit nummer af wat de vos zegt?","a":"Ylvis – The Fox (What Does the Fox Say?)","f":"Uit 2013. Het antwoord op de vraag weet nog steeds niemand."},
+{"q":"Tot welke dierenfamilie hoort de vos?","a":"De hondachtigen (Canidae)","f":"Net als de wolf. Een vos eet wel maar een halve kilo per dag. Danny bij een buffet eet meer."},
+{"q":"Welke vos heeft in verhouding tot zijn lijf de grootste oren?","a":"De fennek (woestijnvos)","k":1,"f":"Die oren werken als airco: ze geven warmte af."},
+{"q":"Wie schreef het boek De Kleine Prins, waarin de vos getemd wil worden?","a":"Antoine de Saint-Exupéry","f":"Hij was ook piloot. Zijn boek is een van de meest vertaalde ter wereld."},
+{"q":"Hoe noem je een mannetjesvos?","a":"Een rekel","f":"Het vrouwtje heet een moer. Een reu is een mannetjeshond: bijna goed is ook fout."},
+{"q":"Hoe heet de burcht van Reinaert de Vos?","a":"Malpertuus","f":"Er bestaan ook echte vossenburchten die 'Malpertuus' worden genoemd."},
+{"q":"Hoelang is een vos ongeveer drachtig?","a":"7 à 8 weken (49 tot 55 dagen)","o":["3 weken","7 à 8 weken","4 maanden","9 maanden"],"c":1,"f":"Korter dan je denkt. Vossen krijgen eenmaal per jaar jongen, rond maart-april."},
+{"q":"Wat is de wetenschappelijke naam van de rode vos?","a":"Vulpes vulpes","o":["Vulpes vulpes","Felis catus","Canis lupus","Vulpes lagopus"],"c":0,"f":"Canis lupus is de wolf, Vulpes lagopus de poolvos."}]},
+{n:"Prinsenronde",i:"Prinsen, prinsessen en sprookjes",qs:[
+{"m":2,"q":"Wie zingt dit nummer?","a":"Prince – Purple Rain","f":"Uit 1984. Een échte prins dus. Al was zijn kroon paars."},
+{"q":"Welke titel kregen prins Harry en Meghan op hun trouwdag in 2018?","a":"Hertog en hertogin van Sussex","f":"Een echte prinsenbruiloft. Kevin en Claudia: de lat ligt hoog."},
+{"q":"Op hoeveel matrassen sliep de prinses op de erwt?","a":"Twintig (plus twintig donzen dekbedden)","k":1,"f":"En toch voelde ze die erwt. Echte prinsessen klagen altijd."},
+{"q":"In welk land staat kasteel Neuschwanstein, het voorbeeld voor het Disney-kasteel?","a":"Duitsland","f":"In Beieren, gebouwd door de 'sprookjeskoning' Ludwig II."},
+{"q":"Hoe heten de twee zusjes van prinses Amalia?","a":"Alexia en Ariane","f":"Drie zussen. Gezellig aan het ontbijt bij de koning."},
+{"q":"Hoe heet het paleis waar de koning met zijn gezin woont?","a":"Huis ten Bosch","f":"Noordeinde is het werkpaleis, Huis ten Bosch het woonhuis. Beide in Den Haag."},
+{"q":"Hoe oud was Willem-Alexander toen hij in 2013 koning werd?","a":"46 jaar","f":"Hij werd koning op 30 april 2013, de allerlaatste Koninginnedag."},
+{"q":"Onder welke schuilnaam reed Willem-Alexander in 1986 de Elfstedentocht uit?","a":"W.A. van Buren","o":["W.A. van Buren","W.A. van Oranje","Willem de Vries","W. Alexander"],"c":0,"f":"Hij was toen 18. Probeer dat maar eens na te doen, Kevin."}]},
+{n:"Oud en nieuw",i:"Tradities rond de jaarwisseling, van hier tot China",qs:[
+{"m":3,"q":"Welke band zingt deze oud-en-nieuwklassieker?","a":"ABBA – Happy New Year","k":1,"f":"Uit 1980. Elke jaarwisseling weer, of je wilt of niet."},
+{"q":"Hoe heetten oliebollen vroeger?","a":"Oliekoeken","k":1,"f":"Op een schilderij uit de 17e eeuw staat al een 'oliekoekenvrouwtje' met een pan vol."},
+{"q":"Welk lied zingen Schotten en Engelsen traditioneel om middernacht?","a":"Auld Lang Syne","f":"Bijna niemand kent de tekst. Eerlijk zijn: jij ook niet."},
+{"q":"Hoe noemen de Schotten hun oudejaarsfeest?","a":"Hogmanay","f":"In Edinburgh is het één groot straatfeest, met fakkeloptocht."},
+{"q":"Wat gooien Denen met oud en nieuw kapot tegen de voordeur van vrienden?","a":"Borden (oud servies)","f":"Hoe groter de stapel scherven voor je deur, hoe meer vrienden je hebt. Kevin, check morgen even je stoep."},
+{"q":"Het Chinese nieuwjaar 2027 is het jaar van welk dier?","a":"De geit","f":"2026 was het jaar van het Paard. Het Chinese nieuwjaar begint op 6 februari 2027."},
+{"q":"In welk land begint het nieuwe jaar als allereerste?","a":"Kiribati","f":"Op het eiland Kiritimati, ook wel Kersteiland. Daar is het om 11 uur 's ochtends bij ons al nieuwjaar."},
+{"q":"In welk jaar zakte de bal op Times Square in New York voor het eerst?","a":"1907","o":["1888","1907","1946","1969"],"c":1,"f":"Alleen in 1942 en 1943 ging het niet door: vanwege de oorlog moest het licht uit."}]},
+{n:"Emojironde",i:"Raad de film. Ze worden steeds lastiger.",qs:[
+{"m":4,"e":"⭐🎸","q":"Uit welke film komt dit nummer?","a":"A Star Is Born (Lady Gaga & Bradley Cooper – Shallow)","f":"Uit 2018. Het nummer won een Oscar. Bradley Cooper speelde de hoofdrol én regisseerde de film."},
+{"e":"🐀👨‍🍳🇫🇷","q":"Welke film is dit?","a":"Ratatouille","f":"Een rat die kookt in een sterrenrestaurant in Parijs. Van Pixar, uit 2007."},
+{"e":"🟩⛏️🐔🧟","q":"Welke film is dit?","a":"A Minecraft Movie (Een Minecraft-film)","j":1,"f":"In de bioscoop schreeuwden kinderen massaal 'Chicken jockey!'. Een zombiebaby op een kip."},
+{"e":"👽📞🏠","q":"Welke film is dit?","a":"E.T.","f":"Van Steven Spielberg, uit 1982. E.T. phone home!"},
+{"e":"🦖🏝️🚙","q":"Welke film is dit?","a":"Jurassic Park","f":"Uit 1993. Ouder dan sommige spelers vanavond."},
+{"e":"🧙‍♂️💍🌋","q":"Welke film is dit?","a":"The Lord of the Rings","f":"De ring moet vernietigd worden in de vulkaan Doemberg."},
+{"e":"🏝️🏐👤","q":"Welke film is dit?","a":"Cast Away","f":"Tom Hanks strandt op een onbewoond eiland, met alleen een volleybal als vriend: Wilson."},
+{"e":"🚀🌽⏳🕳️","q":"Welke film is dit?","a":"Interstellar","f":"Van Christopher Nolan, uit 2014. Een uur op die planeet is zeven jaar op aarde. Ongeveer zo lang als deze quiz."}]},
+{n:"Jeugdronde",i:"Wat weten de kids beter? Volwassenen: succes.",qs:[
+{"e":"🦈👟👟👟","q":"Welk Italian brainrot-figuurtje is dit?","a":"Tralalero Tralala","j":1,"f":"Een haai met drie benen op blauwe Nikes. Vraag de kids alsjeblieft níét om het liedje."},
+{"q":"Welk pluizig monstertje met negen scherpe tandjes werd een wereldwijde hype?","a":"Labubu","j":1,"f":"Er stonden lange rijen voor de winkels van Pop Mart, ook in Nederland."},
+{"q":"Wat betekent het als iemand zegt dat jij 'rizz' hebt?","a":"Je hebt charme: je kunt goed versieren","j":1,"f":"Vraag Kevin maar hoe hij Claudia ooit heeft binnengehaald."},
+{"q":"Wat bedoelen jongeren als ze zeggen: 'Je bent cooked'?","a":"Je bent de sjaak: je gaat eraan","j":1,"f":"Wie na deze ronde onderaan staat, is dus cooked."},
+{"q":"Welk liedje van de Netflix-meidengroep HUNTR/X won in 2026 een Oscar?","a":"Golden","j":1,"f":"Het won ook een Grammy. Kim, Michiel en Kevin: niet meezingen."},
+{"q":"Welk woord werd in 2026 Kinderwoord van het Jaar in Vlaanderen? Je zegt het als iets mislukt.","a":"Faah","j":1,"o":["Glamour","Skibidi","Faah","Bruh"],"c":2,"f":"Bijvoorbeeld: 'We hebben veel huiswerk, faah.' Of: 'We staan achter, faah.'"},
+{"q":"Dictionary.com koos een achtervoegsel als woord van 2026, zoals in 'sleepmaxxen'. Welk?","a":"-maxxing","j":1,"o":["-ish","-maxxing","-slay","-core"],"c":1,"f":"Dus: Kevin gaat vanavond voor 'oliebolmaxxing'."},
+{"q":"Hoe heet de Roblox-game waarin je een tuintje kweekt, die ooit meer spelers tegelijk had dan Fortnite?","a":"Grow a Garden","j":1,"o":["Adopt Me","Grow a Garden","Brookhaven","Blox Fruits"],"c":1,"f":"Op het record speelden er ruim 21 miljoen mensen tegelijk. Een tuintjesspel!"}]},
+{n:"Schattingsronde",i:"Wie zit er het dichtst bij? Dat team krijgt het punt.",qs:[
+{"m":5,"q":"In welk jaar kwam dit Top 2000-nummer uit?","a":"1975 (Queen – Bohemian Rhapsody)","f":"Het stond vaker op 1 in de Top 2000 dan welk ander nummer ook. Meezingen mag, headbangen ook."},
+{"q":"Hoeveel treden moet je klimmen in de Domtoren van Utrecht?","a":"465","f":"De toren is 112,32 meter hoog, de hoogste kerktoren van Nederland."},
+{"q":"Hoe hoog is de Eiffeltoren?","a":"330 meter","f":"Sinds 2022, toen er een nieuwe antenne van 6 meter bovenop kwam."},
+{"q":"Hoe lang is de Afsluitdijk?","a":"32 kilometer","f":"In 1932 gesloten. 32 kilometer, 1932: makkelijk te onthouden."},
+{"q":"Hoe hoog is de Mount Everest?","a":"8.849 meter","f":"Dat is ruim 78 keer de Domtoren op elkaar."},
+{"q":"Hoeveel inwoners had Nederland eind september 2026? Zo precies mogelijk!","a":"18,19 miljoen","f":"De bevolking groeide in 2026 voor het vierde jaar op rij minder hard."},
+{"q":"Hoeveel medailles waren er in totaal te winnen op de Winterspelen van 2026?","a":"348","f":"116 onderdelen, dus 116 keer goud, zilver en brons."},
+{"q":"Hoeveel kilometer is de Elfstedentocht?","a":"Ongeveer 200 kilometer","f":"Langs alle elf Friese steden. Kevin doet er met zijn kuiten een jaar over."}]},
+{n:"Jaaroverzicht 2026",i:"Wat weet jij nog van het afgelopen jaar?",qs:[
+{"m":6,"q":"Met dit nummer won zangeres Dara het Songfestival 2026. Voor welk land?","a":"Bulgarije (Dara – Bangaranga)","f":"De eerste Songfestivalzege ooit voor Bulgarije. Nederland deed niet mee."},
+{"q":"Spanje won de WK-finale met 1-0 na verlenging. Wie scoorde?","a":"Ferran Torres","f":"In de tweede helft van de verlenging, tegen Argentinië. Messi kon naar huis."},
+{"q":"Welke prijs won Oranje wél op het WK?","a":"De Fair Play-prijs","o":["De Fair Play-prijs","Beste jonge speler","Beste keeper","Mooiste goal"],"c":0,"f":"Het netste team van het toernooi. Ook een prijs!"},
+{"q":"Hoeveel gouden medailles won Nederland op de Winterspelen van 2026?","a":"10","f":"Een record! Femke Kok won onder meer goud op de 500 meter, vóór Jutta Leerdam."},
+{"q":"Wie werd in 2026 wereldkampioen Formule 1?","a":"Kimi Antonelli","f":"De jonge Italiaan won voor Mercedes en werd de jongste wereldkampioen ooit."},
+{"q":"Wie werd in februari 2026 de jongste premier van Nederland ooit?","a":"Rob Jetten","f":"Hij was 38 en leidt een kabinet van D66, CDA en VVD."},
+{"q":"Van Dale koos 'koeltekaart' als Woord van het Jaar 2026. Wat is een koeltekaart?","a":"Een kaart met plekken waar je kunt afkoelen tijdens een hittegolf","o":["Een kaart met plekken waar je kunt afkoelen tijdens een hittegolf","Een kortingskaart voor ijsjes","Een kerstkaart voor iemand die je niet mag","Een weerkaart met de koudste plekken"],"c":0,"f":"Zoals bibliotheken en buurthuizen. Na de hete zomer van 2026 zochten veel mensen er een."},
+{"q":"Sinds wanneer geldt het landelijke vuurwerkverbod voor consumenten?","a":"1 augustus 2026","o":["1 januari 2026","1 juli 2026","1 augustus 2026","1 december 2026"],"c":2,"f":"Dit is de eerste jaarwisseling met het verbod. Alleen sterretjes en ander licht vuurwerk mogen nog. Team Vuurpijlen bestaat dus eigenlijk niet meer."}]},
+{n:"Familieronde",i:"Hoe goed ken jij deze familie eigenlijk?",qs:[
+{"m":7,"q":"Wie zingt dit? Kim en Claudia mogen NIET antwoorden. En niet gillen.","a":"Backstreet Boys – I Want It That Way","k":1,"f":"Uit 1999. Kim en Claudia kennen elk woord. En elk dansje."},
+{"q":"Hoe vaak drukt Britt gemiddeld op snooze voordat ze opstaat?","a":"6 keer","k":1,"o":["6 keer","8 keer","10 keer","15 keer"],"c":0,"f":"Haar wekker heeft inmiddels een burn-out."},
+{"q":"Michiel heeft gewoon een rijbewijs. Hoe gaat hij toch overal naartoe?","a":"Met het OV","o":["Met de auto","Met het OV","Op de fiets","Kim rijdt hem"],"c":1,"f":"Rijbewijs: check. Auto: nee, dank je. De conducteur kent hem inmiddels bij naam."},
+{"q":"Tegen welk deel van het huis is Kim weleens opgelopen?","a":"De glazen schuifpui","o":["De glazen schuifpui","De kerstboom","De kapstok","De koelkast"],"c":0,"f":"De schuifpui heeft het overleefd. Kim gelukkig ook."},
+{"q":"Zonder wat kan Marly niet slapen?","a":"Haar kroel","o":["Haar tablet","Haar kroel","Een nachtlampje","Truus de cavia"],"c":1,"f":"De kroel is heilig. Wie hem in de was stopt, heeft een groot probleem."},
+{"q":"Hoe vaak per week gaat Zoë straks turnen?","a":"6 keer!","k":1,"o":["2 keer","4 keer","6 keer","7 keer"],"c":2,"f":"Ze traint dus meer dan de rest van deze tafel bij elkaar."},
+{"q":"Tess had last van warme voeten. Wat deed ze?","a":"Gaten in haar sokken geknipt","o":["Haar sokken in de vriezer gelegd","Gaten in haar sokken geknipt","Haar voeten in de ijsemmer gezet","Op blote voeten naar buiten gelopen"],"c":1,"f":"Ventilatie! Tess is 4 en nu al een uitvinder."},
+{"q":"Welke opleiding heeft Mike afgerond?","a":"Verpleegkundige","o":["Kok","Verpleegkundige","Fysiotherapeut","Rijinstructeur"],"c":1,"f":"Gefeliciteerd! Met Danny's wijntjes en Kevins kuiten heeft hij meteen genoeg werk."}]}];
+
+const qsOf=r=>R[r].qs;
+
+const COLS=["#ff7a2f","#4cc3ff","#ffe27a","#ff6fae"];
+const NAMES=["Vuurpijlen","Oliebollen","Sterretjes","Knallers"];
+const mk=n=>({n,j:null});
+const FINAL={q:"Hoeveel seconden telt het jaar 2027?",a:31536000,f:"365 dagen × 24 uur × 60 minuten × 60 seconden. Elke seconde telt vanavond!"};
+const fresh=()=>({v:"start",r:0,q:0,show:0,secs:30,shots:1,sj:{},ok:{},fin:{g:{},done:0},t:NAMES.slice(0,2).map(mk)});
+const num=v=>{const d=String(v??"").replace(/[^0-9]/g,"");return d?+d:null};
+const nl=n=>n.toLocaleString("nl-NL");
+function finW(){const ds=S.t.map((t,i)=>{const g=num(S.fin.g[i]);return g===null?null:Math.abs(g-FINAL.a)});const v=ds.filter(d=>d!==null);if(!v.length)return [];const m=Math.min(...v);return ds.map((d,i)=>d===m?i:-1).filter(i=>i>=0)}
+const BONUS=10;
+const ft=(t,i)=>{const b=tot(t);return S.fin.done&&finW().includes(i)?b+BONUS:b};
+let S=fresh();
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stage=$("stage");
+const playing=()=>S.v!=="start"&&S.v!=="end";
+const mult=(t,r)=>1;
+const rp=(i,r)=>Object.entries(S.ok).filter(([k,a])=>+k.split("-")[0]===r&&a.includes(i)).length*mult(S.t[i],r);
+const tot=(t,upto)=>{const i=S.t.indexOf(t),u=upto??R.length;let s=0;for(let r=0;r<u;r++)s+=rp(i,r);return s};
+let revealed=false;
+const shown=t=>{const i=S.t.indexOf(t);if(S.v==="end"||(S.v==="final"&&S.fin.done))return ft(t,i);if(S.v==="final")return tot(t);return tot(t,S.v==="score"&&revealed?R.length:S.r)};
+const tn=(t,i)=>esc(t.n||"Team "+(i+1));
+const dn=(t,i)=>{const n=tn(t,i);return /^(de|het|team)\s/i.test(n)?n:"De "+n};
+const cap=h=>h.replace(/^(<span[^>]*>)?de /,(m,x)=>(x||"")+"De ");
+const HERO=`<svg class="hero" viewBox="0 0 300 220" aria-hidden="true">
+<g stroke-width="3" stroke-linecap="round">
+<g stroke="#ffe27a"><path d="M50 40v-18M50 58v18M32 40h-18M68 40h18M37 27l-10-10M63 53l10 10M63 27l10-10M37 53l-10 10"/></g>
+<g stroke="#4cc3ff"><path d="M250 30v-16M250 46v16M234 30h-16M266 30h16M239 19l-9-9M261 41l9 9M261 19l9-9M239 41l-9 9"/></g>
+<g stroke="#ff6fae"><path d="M262 110v-10M262 124v10M252 117h-10M272 117h10"/></g>
+</g>
+<path d="M150 18l14 22 22-14-6 34h-60l-6-34 22 14z" fill="#ffe27a"/>
+<circle cx="150" cy="18" r="5" fill="#ff6fae"/><circle cx="124" cy="26" r="4" fill="#4cc3ff"/><circle cx="176" cy="26" r="4" fill="#4cc3ff"/>
+<path d="M78 60l44 22h56l44-22-12 70-60 70-60-70z" fill="#ff7a2f"/>
+<path d="M96 80l20 14-14 16zM204 80l-20 14 14 16z" fill="#7a2d0b"/>
+<path d="M118 150l32 50 32-50-32 14z" fill="#fff4e8"/>
+<path d="M90 120l28 30 32 14-40-10z M210 120l-28 30-32 14 40-10z" fill="#fff4e8"/>
+<ellipse cx="126" cy="122" rx="7" ry="9" fill="#0f1622"/><ellipse cx="174" cy="122" rx="7" ry="9" fill="#0f1622"/>
+<circle cx="128" cy="119" r="2.2" fill="#fff"/><circle cx="176" cy="119" r="2.2" fill="#fff"/>
+<ellipse cx="150" cy="196" rx="9" ry="7" fill="#0f1622"/>
+</svg>`;
+/* timer */
+let tmr=0,left=0,ac;
+function stopT(){clearInterval(tmr);tmr=0}
+function audio(){try{ac=ac||new AudioContext();if(ac.state!=="running")ac.resume()}catch(e){}}
+function tone(f,d,v,type,t0){if(!ac)return;const t=ac.currentTime+(t0||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+function clock(n){if(!ac)return;const hi=n%2===0,urgent=n<=3;
+ const b=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,6);
+ const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;bp.type="bandpass";bp.frequency.value=hi?3200:2100;bp.Q.value=6;g.gain.value=urgent?1.4:.9;src.connect(bp).connect(g).connect(ac.destination);src.start();
+ tone(hi?1500:1000,.05,urgent?.22:.12,"square");
+ if(urgent)tone(110,.18,.35,"sine",0)}
+function beep(){tone(523,.25,.3,"triangle");tone(392,.3,.3,"triangle",.22);tone(262,1.1,.35,"triangle",.48)}
+let tT=30;function paintT(){const el=$("tm");if(!el)return;const f=left/tT;
+ el.querySelector("circle.f").style.strokeDashoffset=String(283*(1-f));
+ el.querySelector("text").textContent=left>0?left:"Tijd!";el.classList.toggle("low",left<=5);el.classList.toggle("shake",left>0&&left<=3)}
+function runT(T){stopT();tT=T||S.secs;left=tT;paintT();tmr=setInterval(()=>{left--;paintT();if(left>0&&left<=5)clock(left);if(left<=0){stopT();beep();const n=$("next");n&&n.classList.add("pulse")}},1000)}
+function bar(){
+ const h=$("hdr");
+ if(!playing()&&S.v!=="end"){h.innerHTML="";return}
+ h.innerHTML=`<button class="home" id="home" aria-label="Naar het startscherm">⌂ Start</button><button class="home fire" id="roastb">🔥 Roast!</button><button class="home" id="midb">🎆 12 uur</button>`+S.t.map((t,i)=>{const on=t.j===S.r&&playing(),used=t.j!==null&&!on;
+  return `<div class="team" style="--c:${COLS[i]}"><span class="tname">${tn(t,i)}</span><span class="pts">${shown(t)}</span>
+</div>`}).join("");
+}
+function draw(){
+ if(S.secs!==15&&S.secs!==30)S.secs=30;
+ stopT();bar();fwStop();
+ const r=R[S.r],qs=qsOf(S.r);
+ if(S.v==="start"){
+  stage.innerHTML=`${HERO}<div class="kick">Families De Vos &amp; Prins · oudejaarsavond · TESTVERSIE</div>
+  <h1 class="title">De grote <span class="a">oudejaars</span><span class="b">quiz</span></h1>
+  <p class="sub">Acht rondes vol vossen, prinsen, oliebollen en vuurwerk, plus een finale waarin alles kan kantelen. Voor jong en oud.</p>
+  <div class="lbl">Teams (tik om de naam te veranderen)</div>
+  <div class="setup">${S.t.map((t,i)=>`<input id="tn${i}" style="--c:${COLS[i]}" value="${esc(t.n)}" aria-label="Naam team ${i+1}">`).join("")}</div>
+  <div class="nav" style="margin-top:14px">${S.t.length>2?`<button class="ghost" id="less">− team</button>`:""}${S.t.length<4?`<button class="ghost" id="more">+ team</button>`:""}
+  <button class="ghost" id="shot" aria-pressed="${!!S.shots}">🥃 Shotjes: ${S.shots?"aan":"uit"}</button>
+  <button class="ghost" id="rsh" aria-pressed="${S.rshow!==0}">🔥 Roastshow na elke ronde: ${S.rshow!==0?"aan":"uit"}</button>
+  <button class="ghost" id="vch" aria-pressed="${S.voice!==0}">🗣️ Voorleesstem: ${S.voice!==0?"aan":"uit"}</button>
+  <button class="ghost" id="ith" aria-pressed="${S.intro!==0}">🎬 Tv-opening: ${S.intro!==0?"aan":"uit"}</button>
+  <span class="seg" role="group" aria-label="Bedenktijd">${[15,30].map(s=>`<button class="${S.secs===s?"on":""}" data-s="${s}">${s} sec</button>`).join("")}</span></div>
+  <div class="nav">${S.at?`<button class="go" id="resume">Verder met ronde ${S.at.r+1}</button><button class="ghost" id="again">Nieuwe quiz (stand op 0)</button>`:`<button class="go" id="next">Start de quiz</button>`}<button class="ghost" id="fs">Volledig scherm</button></div>
+  <div class="nav" style="margin-top:14px"><button class="ghost" id="pick" aria-expanded="${!!S.pick}">Ronde kiezen</button></div>
+  ${S.pick?`<div class="rounds">${R.map((r,i)=>`<button data-r="${i}">Ronde ${i+1}</button>`).join("")}</div>`:""}
+  <p class="hint">Zo werkt het: elk team schrijft de antwoorden op. Na elke ronde komen de antwoorden in beeld en tikt de quizmaster per antwoord aan welke teams het fout hadden. Die krijgen geen punt, maar wel een roast.</p>`;
+  fwStart(.6);
+ }else if(S.v==="round"){
+  if(!pendRS)setTimeout(introMaybe,0);
+  stage.innerHTML=`<div class="kick">Ronde ${S.r+1} van ${R.length}</div><h2 class="title">${esc(r.n)}</h2><p class="sub">${esc(r.i)}</p>
+  ${`<p class="prog">${qs.length} vragen · ${S.secs} seconden per vraag</p>`}
+  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${qs.length?"Eerste vraag":"Ronde overslaan"}</button></div>
+  ${S.shots?`<div class="sjb"><div class="lbl">🃏 Shotjes-joker (1× per avond): geef een ander team een extra shotje. Maar verlies je zelf deze ronde, dan drink je dubbel!</div>${S.t.map((t,i)=>{const u=S.sj[i];if(u&&u.r!==S.r)return "";return `<div class="sjt" style="--c:${COLS[i]}"><b>${tn(t,i)}</b>${u?` zet de joker in op <b style="color:${COLS[u.to]}">${tn(S.t[u.to],u.to)}</b> <button class="ghost" data-sjx="${i}">Annuleer</button>`:` mikt op:${S.t.map((v,j)=>j===i?"":`<button class="tg" style="--c:${COLS[j]}" data-sj="${i}-${j}">${tn(v,j)}</button>`).join("")}`}</div>`}).join("")}</div>`:""}`;
+  fwStart(.5);
+ }else if(S.v==="q"){
+  const x=qs[S.q];
+  stage.innerHTML=`<div class="prog">${esc(r.n)} · vraag ${S.q+1} van ${qs.length}</div>
+  ${x.m?`<div class="badge mu">🎵 Muziekvraag</div><div class="cue">Quizmaster: zet <b>nummer ${x.m}</b> van de Spotify-playlist aan</div>`:""}
+  ${x.e?`<div class="emoji" aria-hidden="true">${x.e}</div>`:""}
+  <h2 class="q${x.o?" sm":""}">${esc(x.q)}</h2>
+  ${x.o?`<div class="opts">${x.o.map((o,j)=>`<div class="op"><b>${"ABCD"[j]}</b>${esc(o)}</div>`).join("")}</div>`:""}
+  <svg id="tm" class="tm${x.o?" tmo":""}" viewBox="0 0 100 100" aria-label="Timer"><circle cx="50" cy="50" r="45"/><circle class="f" cx="50" cy="50" r="45"/><text x="50" y="58">${S.secs}</text></svg>
+  <div class="nav"><button class="ghost" id="prev">Terug</button>${x.m?`<button class="go mus" id="st">▶ Muziek speelt: start timer</button>`:""}<button class="ghost" id="rt"${x.m?' hidden':''}>Timer opnieuw</button>${x.m?'<button class="ghost" id="plus">+15 sec</button>':''}<button class="${x.m?"ghost":"go"}" id="next">${S.q+1<qs.length?"Volgende vraag":"Naar de antwoorden"}</button></div>`;
+  if(x.m){left=S.secs;tT=S.secs;paintT()}else runT();
+ }else if(S.v==="ans"){
+  const x=qs[S.q],ak=S.r+"-"+S.q;if(S.show&&!S.ok[ak])S.ok[ak]=S.t.map((t,i)=>i);
+  stage.innerHTML=`<div class="kick">Antwoorden · ${esc(r.n)}</div><div class="prog">Vraag ${S.q+1} van ${qs.length}</div>${x.m?`<div class="badge mu">🎵 Nummer ${x.m}</div>`:""}
+  ${S.show?`<div class="two"><div>`:""}
+  ${x.e?`<div class="emoji" aria-hidden="true">${x.e}</div>`:""}
+  <h2 class="q sm">${esc(x.q)}</h2>
+  ${x.o&&!S.show?`<div class="opts">${x.o.map((o,j)=>`<div class="op"><b>${"ABCD"[j]}</b>${esc(o)}</div>`).join("")}</div>`:""}
+  ${S.show?`<div><div class="ans">${x.o?`${"ABCD"[x.c]}: `:""}${esc(x.a||"Geen antwoord ingevuld")}</div></div>
+  ${x.f?`<p class="fact"><b>Wist je dat?</b> ${esc(x.f)}</p>`:""}
+  </div><div>
+  <div class="lbl">Wie had het fout? Tik op dat team: geen punt, wel een roast</div>
+  <div class="who">${S.t.map((t,i)=>{const bad=!(S.ok[S.r+"-"+S.q]||[]).includes(i);return `<button class="tg${bad?" bad":""}" style="--c:${COLS[i]}" data-ok="${i}" aria-pressed="${bad}">${bad?"✗ ":"✓ "}${tn(t,i)}</button>`}).join("")}</div>
+  ${S.show?`<div class="burns">${S.t.map((t,i)=>(S.ok[S.r+"-"+S.q]||[]).includes(i)?"":`<p${S.lb===i?"":' class="old"'}>${fill(burnLine(i),{V:`<span style="color:${COLS[i]}">${dn(t,i)}</span>`})}</p>`).join("")}</div>`:""}</div></div>`:""}
+  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${!S.show?"Toon antwoord":S.q+1<qs.length?"Volgend antwoord":"Naar de tussenstand!"}</button></div>`;
+  S.lb=null;
+ }else if(S.v==="score"){
+  const last=S.r+1>=R.length;revealed=false;bar();
+  const sc=S.t.map((t,i)=>({i,old:tot(t,S.r),add:rp(i,S.r),now:tot(t,S.r+1)})),mx=Math.max(1,...sc.map(x=>x.now)),top=Math.max(...sc.map(x=>x.now)),lead=sc.filter(x=>x.now===top);
+  stage.innerHTML=`<div class="kick">Na ronde ${S.r+1}: ${esc(r.n)}</div><h2 class="title st">De stand is…</h2>
+  <div class="race">${sc.map(x=>`<div class="lane" style="--c:${COLS[x.i]}"><div class="ln">${tn(S.t[x.i],x.i)}<span class="plus" id="pl${x.i}">+${x.add}</span></div>
+   <div class="trk"><div class="fill" id="fl${x.i}" style="width:${x.old/mx*100}%"></div><b class="cnt" id="ct${x.i}">${x.old}</b></div></div>`).join("")}</div>
+  <h2 class="verdict" id="vd">${lead.length===sc.length?"Gelijke stand!":lead.length>1?"Gedeelde leiding!":cap(`<span style="color:${COLS[lead[0].i]}">${dn(S.t[lead[0].i],lead[0].i)}</span>`)+" staan voor!"}</h2>
+  <div class="roast" id="ro">${roast(sc,S.r*3+5).map(l=>`<p class="hide">${l}</p>`).join("")}</div>
+  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${last?"Op naar de finale!":"Volgende ronde"}</button></div>`;
+  reveal(sc,mx,lead);
+ }else if(S.v==="shot"){
+  const sc=S.t.map((t,i)=>({i,add:rp(i,S.r)})),lo=Math.min(...sc.map(x=>x.add)),hi=Math.max(...sc.map(x=>x.add)),ls=sc.filter(x=>x.add===lo);
+  const nm=i=>`<span style="color:${COLS[i]}">${dn(S.t[i],i)}</span>`;
+  const who=lo===hi?"Iedereen!":cap(ls.map(x=>nm(x.i)).join(" en "));
+  const given=Object.entries(S.sj).filter(([k,v])=>v.r===S.r);
+  stage.innerHTML=`<div class="kick">Na ronde ${S.r+1}: ${esc(r.n)}</div>
+  <div class="glass big" aria-hidden="true">🥃</div>
+  <h2 class="title shoot">SHOTJESMOMENT!</h2>
+  <p class="sw2">${who}</p>
+  <p class="sub">${lo===hi?"Deze ronde gelijk gespeeld, dus iedereen proost mee.":`Scoorden deze ronde het minst (${lo} ${lo===1?"punt":"punten"}). Hup, achterover!`}</p>
+  ${lo===hi?"":`<p class="rl2">${fill(pick(DRINK,S.r*7+2),{V:ls.map(x=>nm(x.i)).join(" en ")})}</p>`}
+  ${given.map(([k,v])=>{const lost=lo!==hi&&ls.some(x=>x.i===+k);return lost?`<p class="extra fail">🃏 Shotjes-joker MISLUKT! ${cap(nm(+k))} verloren zelf de ronde en drinken nu <b>dubbel</b>. Eigen schuld.</p>`:`<p class="extra">🃏 Shotjes-joker van ${nm(+k)} geslaagd: ${nm(v.to)} krijgen een EXTRA shotje!</p>`}).join("")}
+  <p class="kid">Kinderen nemen een ranja-shotje. Ook schoon aan de haak.</p>
+  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${S.r+1<R.length?"Volgende ronde":"Op naar de finale!"}</button></div>`;
+  clink();fwStart(.4);if(given.some(([k])=>lo!==hi&&ls.some(x=>x.i===+k)))setTimeout(sad,700);
+ }else if(S.v==="final"){
+  const w=finW(),dn2=S.fin.done;
+  stage.innerHTML=`<div class="kick">De finale · 10 bonuspunten</div><h2 class="title st">${dn2?"Het antwoord is…":"De finalevraag!"}</h2>
+  ${dn2?"":`<div class="cue">Quizmaster: zet <b>nummer 8</b> aan voor de spanning</div><p class="sub">Elk team schrijft één getal op. Het team dat het dichtst bij zit, krijgt er <b style="color:var(--spark)">10 bonuspunten</b> bij.</p>`}
+  <h2 class="q sm">${esc(FINAL.q)}</h2>
+  ${dn2?`<div><div class="ans big">${nl(FINAL.a)}</div></div><p class="fact"><b>Uitleg:</b> ${esc(FINAL.f)}</p>`:`<svg id="tm" class="tm" viewBox="0 0 100 100" aria-label="Timer"><circle cx="50" cy="50" r="45"/><circle class="f" cx="50" cy="50" r="45"/><text x="50" y="58">${S.secs*2}</text></svg>`}
+  <div class="guess">${S.t.map((t,i)=>{const g=num(S.fin.g[i]),win=dn2&&w.includes(i);return `<div class="gb${win?" win":""}" style="--c:${COLS[i]}"><label for="g${i}">${tn(t,i)}</label>
+   ${dn2?`<b class="gv">${g===null?"–":nl(g)}</b><span class="gd">${g===null?"geen gok":`${nl(Math.abs(g-FINAL.a))} ernaast`}</span>${win?`<span class="x2">+10!</span>`:""}`
+   :`<input id="g${i}" inputmode="numeric" placeholder="Gok van het team" value="${esc(S.fin.g[i]??"")}">`}</div>`}).join("")}</div>
+  <div class="nav"><button class="ghost" id="prev">Terug</button>${dn2?`<button class="ghost" id="unrev">Gokken aanpassen</button><button class="go" id="next">En de winnaar is…</button>`:`<button class="go" id="rev">Onthul het antwoord</button>`}</div>`;
+  if(!dn2)runT(S.secs*2);else fwStart(.6);
+ }else{
+  const sc=S.t.map((t,i)=>({i,s:ft(t,i)})),top=Math.max(...sc.map(t=>t.s)),w=sc.filter(t=>t.s===top),mx=Math.max(1,top);
+  const nm=x=>`<span style="color:${COLS[x.i]}">${dn(S.t[x.i],x.i)}</span>`;
+  stage.innerHTML=`<div id="cd" class="cd"><div class="cue">Quizmaster: zet <b>nummer 9</b> klaar en start hem bij de onthulling!</div><div class="kick">En de winnaar van de grote oudejaarsquiz is…</div><div class="cdn" id="cdn"></div></div>
+  <div id="win" class="hide wn"><div class="two"><div>${HERO}<div class="kick">Gelukkig nieuwjaar!</div>
+  <h1 class="title huge">${w.length===1?cap(nm(w[0]))+"!":"Gelijkspel!"}</h1>
+  <div class="podium">${[...sc].sort((a,b)=>b.s-a.s).map((x,k)=>`<div class="pd" style="--c:${COLS[x.i]};--h:${Math.max(18,x.s/mx*100)}%"><b>${x.s}</b><div class="col">${k===0&&w.length===1?"👑":k+1}</div><span>${tn(S.t[x.i],x.i)}</span></div>`).join("")}</div>
+  <p class="sub">${w.length===1?`Met ${top} punten de beste familieleden van het jaar.`:`${cap(w.map(nm).join(" en "))} hebben allebei ${top} punten. Tijd voor een beslissende oliebol-eetwedstrijd?`}</p></div><div>
+  <div class="roast" id="ro">${roast(S.t.map((t,i)=>({i,now:ft(t,i)})),11,1).map(l=>`<p class="hide">${l}</p>`).join("")}${S.shots&&w.length===1?`<p class="hide">🥃 Straf: ${cap(sc.filter(x=>x.s<top).map(x=>`<span style="color:${COLS[x.i]}">${dn(S.t[x.i],x.i)}</span>`).join(" en "))} schenken de rest van de nacht de shotjes in. Voor iedereen.</p>`:""}</div>
+  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go fire" id="rsb">🔥 Nog niet vertoonde roasts</button><button class="ghost" id="again">Opnieuw beginnen</button></div></div></div></div>`;
+  grand(w.length===1);
+ }
+ snap();fit();requestAnimationFrame(fit);
+}
+function toggleOk(i){const k=S.r+"-"+S.q,a=S.ok[k]||(S.ok[k]=S.t.map((t,x)=>x)),j=a.indexOf(i);if(j<0){a.push(i);tone(660,.12,.2,"triangle");tone(990,.18,.2,"triangle",.09)}else{a.splice(j,1);S.lb=i;drum(calm?0:.35);setTimeout(sad,400)}draw();if(j>=0){const p=document.querySelector(".burns p:not(.old)");p&&say(p.textContent,0,700)}}
+function drum(d){if(!ac)return;const n=Math.floor(d/.045);for(let k=0;k<n;k++){const t=k*.045,b=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type="bandpass";f.frequency.value=900;f.Q.value=.8;g.gain.value=.15+.6*k/n;src.connect(f).connect(g).connect(ac.destination);src.start(ac.currentTime+t)}}
+function crash(){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*1.6,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,4);
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type="highpass";f.frequency.value=3000;g.gain.value=.5;src.connect(f).connect(g).connect(ac.destination);src.start();
+ [523,659,784,1047].forEach((h,k)=>tone(h,1.3,.12,"triangle",k*.06))}
+const HYPE=["{L}, als genialiteit strafbaar was, zaten jullie levenslang. Zonder kans op vervroegde vrijlating.","Kniel, stervelingen. {L} hebben gesproken. Kus de ringen. Allemaal.","{L} gloeien harder dan een vuurpijl in een brievenbus.","Als {L} een vuurwerkpakket waren, zaten ze tot de nok vol mortieren. De rest is een zak natte rotjes.","Ergens in Den Haag wordt al een lintje gegraveerd voor {L}. Koning Willem-Alexander komt het persoonlijk brengen.","{L} stralen zo fel dat we het vuurwerk vannacht kunnen afzeggen.","Kim en Claudia gillen harder voor {L} dan ooit voor de Backstreet Boys.","Draag {L} op handen. Laat ze vallen, en je bent onterfd.","{L}: slimmer dan de rest van de familie bij elkaar. Oké, dat was ook geen hoge lat.","{L} zijn bijna net zo slim als Britt dénkt dat ze is."];
+const FAM=["Danny had een kwartier nodig voor zijn gordel. {V} hebben een heel jaar nodig voor één goed antwoord.","Mike wil naar huis. {V} zouden dat ook moeten willen.","Michiel, kun je {V} niet even terugzetten naar de fabrieksinstellingen? O wacht. Dit ís de fabrieksinstelling.","Claudia is twee turven hoog en kijkt nog steeds op {V} neer.","Zoë maakt elke week honderden salto's. {V} maken alleen een salto achterwaarts in de stand.","Kim, Michiel en Kevin zingen driestemmig vals. {V} spelen driestemmig dom.","Nieuw op Marktplaats: {V}. Gratis af te halen. Nog steeds nul reacties.","Zelfs Marly en Zoë ruimen hun kamer sneller op dan {V} punten scoren. En die ruimen nóóit op.","Britt staat op krukken, maar de stand van {V} staat nog veel wankeler.","Marly is 9. Zoë is 11. {V} hebben samen het IQ van Tess. En die is 4."];
+const ROAST=["{V} hebben samen één hersencel. En die is om tien uur al naar bed gegaan.","Er zijn oliebollen met meer inhoud dan {V}.","{V}, als hersens dynamiet waren, kregen jullie samen nog geen sterretje aan.","Zelfs de vragen schamen zich voor de antwoorden van {V}.","{V}, jullie halen de gezelligheid niet naar beneden. Jullie halen hem naar de kelder.","{V} doen vanavond aan vrijwilligerswerk: punten weggeven aan de rest.","Ik googelde {V}. Google vroeg: 'Bedoelde je: verliezers?'","{V}, als stilte een antwoord was, hadden jullie alles goed.","Hoorde je die knal? Dat was het laatste restje zelfvertrouwen van {V}.","Het enige wat {V} vanavond winnen is de prijs voor beste verliezer. En zelfs die is twijfelachtig.","Ergens in Friesland ligt een schaats die meer weet dan {V}.","Als domheid pijn deed, lagen {V} nu allemaal op de spoedeisende hulp.","{V} hebben het niveau van een kerstboom op 2 januari: kaal, scheef en klaar voor de vuilnisbak.","Goede voornemens voor {V} in 2027: leren lezen. En daarna leren denken. Eén ding tegelijk.","{V}, ergens zitten ouders zich nu héél diep te schamen. En terecht.","{V}, schaam je. Diep. Dieper. Ja, zo. En nu blijven liggen."];
+const GAP=["{D} punten verschil. Dat is geen achterstand meer, dat is een andere tijdzone.","{D} punten achter. {V} kunnen alvast oliebollen gaan bakken voor de winnaars. Dat kunnen ze tenminste wel.","{D} punten verschil. {V} mogen kiezen: opgeven of emigreren. Kiribati heeft nog plek.","Bij {D} punten verschil heet dit geen quiz meer, maar een openbare executie."];
+const CLOSE=["{L} moeten oppassen: {D} punt verschil is niks. Eén domme fout en de kroon rolt over de vloer.","{V} hijgen {L} in de nek. Of is dat gewoon oliebollenadem?"];
+const TIE=["Gelijke stand. Even goed of even slecht? We houden het op even slecht.","Niemand wint, iedereen verliest. Gezellig hè, familie?","Gelijkspel. Net zo spannend als een vuurpijl die niet afgaat.","Evenveel punten. Eén team gaat straks huilen. Wie wordt het?"];
+const FIN_W=["{L}, jullie zijn legendes. Er komen standbeelden. Waarschijnlijk van marsepein.","{L}: het nieuwe jaar is nog niet begonnen en jullie hebben het al gewonnen.","{L} gaan het nieuwe jaar in als koningen. De rest mag de afwas doen. En de vloer dweilen."];
+const FIN_V=["{V}: jullie gaan 2027 in zoals Kim tegen de schuifpui. Hard, onverwacht en met heel veel schaamte.","{V}: zelfs Truus de cavia heeft meer levens dan jullie punten.","{V}: het jaar is nog geen minuut oud en jullie hebben het al verpest."];
+const WRONG=["{V}: dat was zó fout dat het bijna knap is.", "{V} hebben dit fout. Net als de rest van hun levenskeuzes.", "{V}, jullie IQ en de temperatuur buiten: allebei onder nul.", "Straks gaat het vuurwerk de lucht in. Het enige wat bij {V} vanavond nog knalt.", "{V}, als domheid pijn deed, lagen jullie nu op de intensive care.", "{V}: fout. Ergens huilt een leraar die jullie ooit iets probeerde te leren.", "Gefeliciteerd {V}, jullie hebben het gemiddelde niveau van deze kamer in één klap gehalveerd.", "{V}, jullie antwoord was zo slecht dat de vraag een excuus eist.", "Mag ik een minuut stilte voor het antwoord van {V}? Het heeft niet geleden. Het was meteen dood.", "{V}, jullie ouders hadden dit kunnen voorkomen. Ze kozen ervoor om het niet te doen.", "{V} zijn het levende bewijs dat evolutie ook achteruit kan.", "{V}, zelfs een kapotte klok heeft twee keer per dag gelijk. Dat gemiddelde halen jullie niet.", "Bij {V} brandt het licht, maar er is duidelijk niemand thuis.", "{V}, ik heb slimmere antwoorden gehoord uit een lege fles Jägermeister.", "{V} hebben deze vraag fout. En eerlijk gezegd het hele jaar 2026 ook.", "Het antwoord van {V} wordt volgend jaar op scholen gebruikt als waarschuwing.", "{V}, jullie hebben er een heel jaar over nagedacht en dít is het resultaat?", "{V}: als ik dit antwoord hardop voorlees, daalt de huizenprijs in de hele straat.", "{V}, nog één zo'n antwoord en jullie mogen buiten bij de rotjes gaan zitten.", "Stil allemaal, {V} denken na. Dat gebeurt niet vaak, gun ze het moment. O nee. Toch fout.", "{V} hebben hun goede voornemen voor 2027 al binnen: iets weten.", "Als dom zijn een sport was, zaten {V} op de Olympische Spelen. En dan nog als laatste.", "{V}: dit antwoord is zo kaal en droog als een kerstboom op 2 januari. Rechtstreeks de container in.", "{V} gooien hun punten weg zoals de buren hun salaris aan vuurwerk.", "{V}, bij de volgende vraag graag eerst overleggen met een volwassene.", "Er is nog hoop voor {V}. Niet veel. Eigenlijk geen. Maar het klonk aardig.", "{V}: fout, maar wel met heel veel zelfvertrouwen. En dat is eigenlijk nog erger.", "{V}, schrijven jullie je testament ook zo? Dan erft er straks niemand iets.", "Op de begrafenis van {V} zegt de dominee straks: ze hebben het nooit geweten. Nooit.", "{V}: zo fout dat zelfs de buren het door de muur heen hoorden.", "Ik zou {V} een telefoonjoker geven, maar wie moeten ze bellen? Niemand neemt bij jullie op.", "{V}: dit antwoord kwam rechtstreeks uit een kerstcracker van de Action.", "Fout, {V}. Ga maar vast in de hoek staan. Naast de kerstboom, daar valt het niet op.", "{V} zijn net een sterretje: heel even licht, daarna alleen een heet stuk ijzer dat niemand wil.", "{V}, wat was het plan? O, er was geen plan. Dat zie je.", "Van {V} verwachtte ik helemaal niks. En toch weten ze me nog teleur te stellen.", "{V}, zelfs het antwoordformulier schaamt zich dat het jullie handschrift draagt.", "Wie bij {V} de pen vasthield: leg hem neer. Voor altijd.", "{V} verloren deze vraag, hun waardigheid en zo meteen ook de quiz. Drie voor de prijs van één.", "{V} vullen antwoorden in zoals een kleuter vuurwerk afsteekt: zonder idee en met een slechte afloop.", "{V}, volgend jaar mogen jullie gewoon de hapjes verzorgen. Daar kan weinig fout aan gaan. Hopelijk.", "{V}: één ding hebben jullie goed gedaan vanavond. Jullie zijn gekomen. Daar houdt het op.", "{V}, dit heet in het voetbal degradatievoetbal. En jullie gaan eraan.", "VAR-check voor {V}: het antwoord is fout. Ook na tien keer terugkijken in slow motion.", "{V}, dit antwoord was zo heerlijk dom dat ik het wil inlijsten.", "{V}, het is oud en nieuw. Niet oud en nog steeds dom.", "Over twintig jaar vertellen ze op verjaardagen nog over dit antwoord van {V}. Huilend van het lachen.", "{V}: fout. Zoals jullie hele opvoeding, eigenlijk.", "{V}, hadden jullie een black-out, of is dit gewoon de fabrieksinstelling?", "{V} zijn de reden dat er op een shampoofles een gebruiksaanwijzing staat.", "{V}, als we jullie antwoord als goed voornemen nemen, wordt 2027 een ramp.", "{V} lijken op het vuurwerkverbod: niemand zit op jullie te wachten en toch zijn jullie er.", "{V}: het lijkt alsof jullie dit antwoord in 1998 hebben opgezocht. In een telefoonboek.", "{V} denken drie minuten na en komen dan met dít. Dat is drie uur koken en het dan laten aanbranden.", "{V}, jullie antwoord past perfect in een rouwadvertentie: plotseling en totaal onverwacht overleden.", "{V} verliezen zo vaak dat ze het als hobby kunnen opgeven bij de gemeente.", "{V}, ik zou zeggen: volgende keer beter. Maar ik lieg niet graag op oudejaarsavond.", "{V}: dit antwoord is nul punten waard, maar dan op de een of andere manier nog negatiever.", "{V}, de vraag was makkelijk. Jullie hebben er echt een kunstwerk van gemaakt.", "{V}: van zo'n antwoord gaat zelfs de champagne plat.", "{V} zijn net een rotje uit de uitverkoop: grote mond, daarna helemaal niks.", "Sorry {V}, het goede antwoord was: letterlijk alles behalve wat jullie opschreven.", "{V}: jullie kennis heeft de diepgang van een plastic champagneglas.", "{V}, mijn oma wist dit. Mijn oma is dood. En ze weet het nog steeds beter dan jullie.", "{V} doen me denken aan een bankafschrift in januari: pijnlijk en diep in de min.", "{V}, de buren steken vannacht extra vuurwerk af om dit antwoord te overstemmen.", "{V}: fout. En het ergste is: jullie meenden het.", "{V} hebben het verkeerd. Hun ouders weten dat al jaren.", "{V}: dit was geen antwoord, dit was een schreeuw om hulp.", "{V}, als jullie een bedrijf waren, stond de curator nu al met de sleutels in de deuropening.", "{V} zijn officieel de Ajax van deze quiz: grote mond, veel geld uitgegeven en toch kansloos.", "{V}, ik krijg plaatsvervangende schaamte. En ik ben een computer.", "{V}: dit antwoord gooien we om twaalf uur samen met de oude kalender weg.", "{V}, 2026 was al geen topjaar. Bedankt dat jullie dat nog even bevestigen.", "{V} ruiken naar verlies. Of is dat de kruitdamp? Nee. Het is verlies.", "{V}, om twaalf uur gaan er voor iedereen nieuwe kansen open. Behalve voor jullie.", "{V}: dit is het quizversie van je vingers branden aan een sterretje. Dom, pijnlijk en volledig voorspelbaar.", "{V}, schrijf volgend jaar gewoon 'geen idee'. Dan scoren jullie tenminste op eerlijkheid.", "{V}, als ik jullie een rotje gaf, staken jullie het aan de verkeerde kant aan.", "{V} zijn de reden dat er op vuurwerk staat: niet in de hand houden.", "{V}, wie jullie ooit slim noemde, bedoelde het sarcastisch.", "{V}: fout. Niemand is verbaasd. Helemaal niemand.", "{V}, het enige wat bij jullie vanavond stijgt, is het promillage.", "{V}: als falen een geur had, rook deze kamer nu naar jullie.", "{V}, er zat in jullie team geen enkel denkend wezen. Alleen ademende.", "Iedereen die bij {V} is ingedeeld, mag morgen een klacht indienen. Hij wordt meteen afgewezen.", "{V}, in jullie hoofd is het elke dag oud en nieuw: veel geknal, geen inhoud.", "{V}, dat antwoord zeg ik niet hardop waar de kinderen bij zijn. Te traumatisch.", "{V}: we hebben een nieuw dieptepunt. Applaus, ook dat is een prestatie.", "{V}: zo fout dat zelfs de Belgen erom moeten lachen.", "{V}, ik had ooit een goudvis die dit wist. Hij is dood. Jullie antwoord ook.", "{V}, ga zo door en jullie krijgen een Darwin Award. Postuum.", "{V}: fout. En ergens in de hemel slaat Einstein zijn hoofd tegen een wolk.", "{V}, dit antwoord komt uit dezelfde fabriek als illegaal Chinees vuurwerk: goedkoop en levensgevaarlijk.", "{V} zijn net als het weer op oudejaarsavond: grauw, nat en niemand heeft erom gevraagd.", "{V}: tot zover jullie kans. Rust zacht.", "{V}, jullie antwoord is als een oliebol van de supermarkt: zwaar op de maag en niemand wil hem.", "{V} hebben zo vaak fout dat de quizmaster een vakbond belt.", "{V}, zelfs de autocorrectie van jullie telefoon geeft het op.", "{V}: dat antwoord was een gok. Een gok met de kansberekening van een staatslot.", "{V}, wie heeft jullie team samengesteld? Die wil ik even spreken. Buiten.", "{V}: jullie zijn het bewijs dat drank de hersenen aantast. En dat het al vóór de eerste glazen begon.", "{V}, het goede antwoord zwaaide naar jullie, en jullie keken de andere kant op.", "{V}: zo fout dat de stekker uit het internet getrokken zou moeten worden.", "{V}, volgend jaar organiseren we een aparte quiz voor jullie. Met plaatjes. Grote plaatjes.", "{V} verliezen met de stijl van een trouwfoto waarop de bruidegom al naar de uitgang kijkt.", "{V}: dit antwoord heeft dezelfde toekomst als een kerstboom in februari.", "{V}, als ik jullie kennis zou verzekeren, betaalde ik nul premie. Er valt niks te verliezen.", "{V}, in jullie team zit duidelijk niemand met een diploma. Of het is heel goed verstopt.", "{V}: fout. Neem een oliebol. Troost-eten mag vanavond.", "{V}, als jullie antwoord een vuurpijl was, was hij op de grond ontploft.", "{V}: ik heb dit antwoord even laten nakijken. De nakijker heeft ontslag genomen.", "{V}, er bestaan geen domme vragen. Wel domme antwoorden. Jullie bewijzen het.", "{V}: als jullie op een quiz wedden, ging het casino failliet van het lachen.", "{V}, jullie hersenen staan nog in de vliegtuigstand.", "{V} zijn als een nieuwjaarsduik: je weet dat het pijn gaat doen en toch kijk je.", "{V}: jullie antwoord heeft dezelfde waarde als een kassabon van vuurwerk op 1 januari.", "{V}, ik ben niet boos. Ik ben teleurgesteld. Nee, wacht, ik ben ook boos.", "{V}: als ik jullie een kaart zou geven, raakten jullie zelfs op de Afsluitdijk de weg kwijt.", "{V}, als onwetendheid een zegen is, zijn jullie de gelukkigste mensen van Nederland.", "{V}: dit antwoord is nu al het slechtste moment van 2026. En dat is een flinke concurrentie.", "{V}, ik geef jullie nog een kans. Grapje. Die is op.", "{V}: jullie lijken op een navigatiesysteem uit 2009. Zelfverzekerd, en het water in.", "{V}, als dit een examen was, had de surveillant jullie uit medelijden laten afkijken.", "{V}: dat antwoord maakt een geit uit 2027 jaloers. Die is tenminste nog grappig.", "{V}, zelfs de stofzuigerrobot rijdt slimmer tegen de muur dan jullie.", "{V}: met zo'n antwoord haal je niet eens een zwemdiploma A. En die kreeg iedereen.", "{V} hebben zo weinig kennis dat Google ze terugstuurt met de vraag of ze iets bedoelen.", "{V}, mag ik jullie antwoord gebruiken als voorbeeld voor mijn cursus 'Hoe het niet moet'?", "{V}: zelfs een quiz voor goudvissen zou jullie te moeilijk zijn.", "{V}, jullie antwoord heeft de geloofwaardigheid van een prins uit Nigeria in je mailbox.", "{V}: als jullie team een film was, ging hij direct naar de bak van twee euro.", "{V}, dit antwoord komt rechtstreeks uit de prullenbak van de geschiedenis.", "{V}: het verschil tussen jullie en een kei? De kei weet tenminste dat hij niks weet.", "{V}, ik zou jullie een fooi geven voor de moeite, maar er was geen moeite.", "{V}: zo slecht, dat de vraag overweegt om met pensioen te gaan.", "{V}, als jullie in 2027 net zo doorgaan, zitten jullie volgend jaar bij de kinderen aan tafel.", "{V}: jullie antwoord was een verrassing. Zoals een mislukte bruiloftsspeech.", "{V}, jullie gebruiken zo weinig van je hersenen dat ze onder garantie vallen.", "{V}: dat antwoord ruikt naar paniek, glühwein en spijt.", "{V}, als ik dit antwoord in een sollicitatie zag, belde ik de politie.", "{V}: van jullie leer ik vanavond veel. Vooral wat niet waar is.", "{V}, jullie zijn een tweedehands vuurwerkpakket: half leeg en vooral blindgangers.", "{V}: ik heb dit antwoord even te koop gezet. Iemand bood er min vijf euro voor.", "{V}, het licht gaat bij jullie pas aan als het vuurwerk al voorbij is.", "{V}: dat was geen fout antwoord. Dat was een levensstijl.", "{V}, het enige wat jullie vanavond nog kunnen winnen, is medelijden. En zelfs dat wordt lastig.", "{V}: ik heb de quiz zó makkelijk gemaakt, en dan nog. Echt knap.", "{V}, wie hier rekende op jullie, zit nu aan de oliebollen om de pijn te verdoven.", "{V}: jullie antwoord is de reden dat er op een magnetron staat: niet voor huisdieren.", "{V}, de kerstman heeft jullie al op de stoute lijst gezet. Voor 2027 ook al.", "{V}: als ik jullie een spiekbriefje gaf, schreven jullie het nog verkeerd over.", "{V}, jullie team voelt als een verjaardag zonder taart: je bent er, maar waarom eigenlijk?", "{V}: zelfs een horoscoop klopt vaker dan jullie.", "{V}, nog één zo'n antwoord en ik vraag om een dopingtest. Voor domheid.","{V}: Simpele vraag, maar jullie hersenen hadden blijkbaar vrij. Zelfs een goudvis fronst. Volgende keer met stekker.","{V}: In jullie hoofd leek dit vast geniaal. In het echt is het vooral pijnlijk. We plakken er een waarschuwingssticker op.","{V}: Er brandt licht, maar niemand is thuis. Zelfs een halfbakken ingeving won het hiervan. Kortsluiting.","{V}: Hoe harder jullie knikken, hoe dommer het wordt. Dit doet pijn om voor te lezen.","{V}: De laatste hersencel ging met pensioen. Niemand remde, gewoon vol gas de sloot in.","{V}: Jullie gingen voor de verrassing en leverden een ramp. Geen spoor van algemene ontwikkeling.","{V}: Jullie hebben een kompas dat naar onzin wijst. Pijnlijk strak mis.","{V}: Dit antwoord moet terug naar de fabriek. Garantie vervallen.","{V}: Jullie dachten diep na. Helaas in de verkeerde richting.","{V}: Tien seconden teamoverleg, nul punten resultaat. Efficiënt.","{V}: Ik heb het antwoord drie keer gelezen. Het wordt niet beter.","{V}: Zelfs de quizmaster twijfelt nu aan zichzelf. Hoe dan?","{V}: Jullie kozen het antwoord dat het verst van de waarheid lag. Dat is ook een talent.","{V}: Het goede antwoord stond gewoon op het scherm. Jullie keken er straal langs.","{V}: Jullie brainstormden. Het bleef bij de storm.","{V}: Het antwoord was dichtbij. Op een andere planeet.","{V}: Dit antwoord is zo lek als een vergiet. Alles stroomt eruit, behalve kennis.","{V}: Jullie hersenen staan op de spaarstand. Batterij: 1 procent.","{V}: Dit antwoord krijgt een eervolle vermelding. In de categorie 'hoe dan?'.","{V}: Even voor de duidelijkheid: dit was geen strikvraag. Jullie liepen er gewoon zelf in."];
+const BEHIND=["{V}: De achterstand is zo groot dat een verrekijker niet meer helpt. Welk spel spelen jullie eigenlijk?","{V}: Onderaan bungelen is ook continuïteit. Een monument voor onvermogen.","{V}: Elke ronde denken we dat het dieptepunt er is. Elke ronde graven jullie dieper.","{V}: Zo stabiel achter dat je er een klok op gelijkzet. Zelfde fouten, meer bravoure.","{V}: Zelfs als de rest overslaat, lopen jullie nog achter. Diepterecord aan deze tafel.","{V}: Vrije val zonder parachute. Elke vraag maakt het een fractie erger.","{V}: Jullie staan zo ver achter dat de leider jullie niet eens meer in de achteruitkijkspiegel ziet.","{V}: Wiskundig kan het nog. Maar wiskunde was nooit jullie sterkste vak.","{V}: Jullie staan al zo lang onderaan dat er een naambordje op mag.","{V}: De andere teams verzamelen punten. Jullie verzamelen ervaring. Vooral in verliezen.","{V}: Als dit een race was, stonden jullie nog bij de start je veters te strikken.","{V}: Zelfs Truus de cavia haalt jullie in. En die ligt te slapen.","{V}: Jullie achterstand heeft inmiddels een eigen postcode.","{V}: De rest speelt om de winst. Jullie spelen om de eer. En ook die is al weg.","{V}: Jullie zijn de Afsluitdijk van deze quiz: lang, vlak en er komt maar geen eind aan."];
+const DRINK=["Drink maar snel, {V}. Dan voelt het verlies minder.","Het enige wat {V} vanavond goed doen: drinken.","{V} drinken om te vergeten. Wij vergeten deze ronde nooit.","Ad fundum, {V}. Net als jullie score: helemaal naar de bodem.","Proost, {V}! Op nog een ronde verliezen.","{V}, drinken jullie net zo slecht als jullie quizzen? Laat maar zien.","Shotje voor {V}. Beter dan nog een vraag, toch?"];
+const PEOPLE=[["Kevin", "Kevins kuiten zijn zo vaak gescheurd dat zijn fysiotherapeut er een vakantiehuis van heeft gekocht."], ["Kevin", "Op de grafsteen van Kevin komt later: 'Eindelijk geen kuitblessure meer.'"], ["Kevin", "Kevin heeft Claudia nooit gevraagd. Ze hebben het 'samen besloten'. Ongeveer net zo romantisch als een gesprek met de hypotheekadviseur."], ["Claudia", "Claudia is twee turven hoog. In haar trouwjurk denken de gasten straks dat het bruidsmeisje is gaan trouwen."], ["Claudia", "'Tot de dood ons scheidt.' Claudia, met Kevins lijf kan dat sneller gaan dan je denkt."], ["Claudia", "Claudia is al 40, Kevin pas 39. Kevin trouwt dus met een oudere dame. Hij noemt het liefde, wij noemen het mantelzorg."], ["Claudia", "Kevin checkt elke ochtend eerst het weerbericht van Claudia's hormonen. Vandaag: code rood, kans op onweer 100 procent."], ["Claudia", "Claudia achter het stuur scheldt iedere andere weggebruiker verrot. Zelfs de flitspaal heeft aangifte gedaan."], ["Claudia", "Als Claudia rijdt, leert iedereen op de achterbank nieuwe scheldwoorden. Marly en Zoë hebben hun hele woordenschat van haar."], ["Danny", "Vraag Danny morgen wie deze quiz gewonnen heeft. Hij weet het niet. Hij weet niet eens dat hij hier was."], ["Danny", "Danny drinkt wijn met de pink omhoog. Zijn lever steekt intussen een wit vlaggetje op."], ["Danny", "Danny en Mike zijn het enige stel hier dat vrijwillig bij elkaar zit. De rest is gewoon familie."], ["Danny", "Danny en Mike hebben een geregistreerd partnerschap. Zwart op wit, voor als Danny na een paar wijntjes weer vergeet met wie hij is."], ["Danny", "Danny stofzuigt drie keer per dag. Mike durft niet meer te ademen, want van huidschilfers moet er wéér gezogen worden."], ["Mike", "Als Mike straks ineens verdwenen is, gaat niemand hem zoeken. Iedereen snapt het."], ["Mike", "Mike koos voor Danny en kreeg deze familie erbij. Het kleine lettertje van de liefde."], ["Mike", "Mike waant zich vanavond op zijn werk, met al die debielen om zich heen. Alleen gedragen zijn cliënten zich een stuk beter."], ["Mike", "Mike heeft al overlegd met zijn werk. Deze familie komt niet in aanmerking voor begeleiding: te hopeloos."], ["Michiel", "Michiel vraagt op zijn eigen begrafenis waarschijnlijk eerst of de wifi het doet."], ["Michiel", "Michiel zingt driestemmig vals mee. Ergens draait een componist zich om in zijn graf."], ["Michiel", "Michiel gamet zoveel dat hij laatst Kim probeerde te pauzeren. Ze ging gewoon door met praten."], ["Michiel", "Michiel heeft in zijn games honderd levens. In het echt heeft hij er één, en dat is ook al half op."], ["Kim", "Kim valt na drie drankjes in slaap. We controleren straks even of ze nog ademt, en dan gaan we door."], ["Kim", "Kim zingt zo vals dat de Backstreet Boys overwegen om wéér uit elkaar te gaan."], ["Kim", "Kim haat geurkaarsen. Wil je van haar af? Eén vanillekaarsje en ze is weg."], ["Kim", "Kim ruikt een geurkaars op drie kilometer afstand, maar een glazen schuifpui recht voor haar neus ziet ze niet."], ["Britt", "Britt is 16 en weet alles. Knap, voor iemand die nog nooit een belastingaangifte heeft gezien."], ["Britt", "Britt loopt op krukken. Eindelijk een tiener die niet kan weglopen als je iets tegen haar zegt."], ["Britt", "Britt vindt deze quiz cringe. Britt, je bent 16. Over tien jaar vind je jezelf ook cringe."], ["Britt", "Britt hoort haar wekker zes keer niet. Maar fluister 'Harry Styles' op de gang en ze staat al naast haar bed."], ["Britt", "Britt is helemaal gek van One Direction. Zelfs die jongens hielden het maar vijf jaar met elkaar uit. Wij zitten al de hele avond met Britt."], ["Marly", "Marly is 9 en staat al drie weken op Marktplaats. Nul biedingen. Kevin overweegt 'gratis af te halen'."], ["Marly", "Raakt Marly ooit kwijt, dan zoeken we eerst onder de troep in haar eigen kamer."], ["Marly", "Marly zegt dat ze de liefste van de familie is. De rest zegt niks. Dat zegt genoeg."], ["Marly", "Marly is zo lui dat ze niet eens opkijkt van haar eigen roast. Marly? Hallo? Iemand een spiegeltje voor haar mond?"], ["Marly", "Marly traint maar één spier, elke dag weer: die waarmee ze 'straks' zegt."], ["Zoë", "Zoë traint zes keer per week. Ze is nu al sterker dan Kevin. Oké, Truus de cavia ook."], ["Zoë", "Zoë is 11 en heeft nu al de eisenlijst van een popster: alleen roze snoep in de kleedkamer en niemand mag haar recht aankijken."], ["Zoë", "Zoë is zo'n diva dat zelfs haar spiegel om een pauze heeft gevraagd."], ["Tess", "Tess is 4 en een echt boefje. Over twaalf jaar is ze Britt. Sterkte, ouders."], ["Tess", "Tess heeft vanavond al meer oliebollen gejat dan het verliezende team punten heeft."], ["Tess", "Tess is 4 en heeft thuis de macht gegrepen. Haar ouders zijn al maanden in ballingschap."], ["Truus", "Truus de cavia heeft al drie dierenartsen overleefd en is van plan jullie allemaal te overleven."],
+["Kevin","Kevin gaat trouwen. Hij zegt 'ja', Claudia zegt 'eindelijk' en zijn kuiten zeggen 'blijf maar zitten'."],["Kevin","Kevin noemt zichzelf sportief. Zijn laatste sprint was naar de koelkast, en zelfs toen voelde hij zijn kuit."],["Kevin","Kevin heeft deze hele quiz gemaakt, zodat hij één avond per jaar gelijk heeft."],["Kevin","Kevin stond ooit zelf op Marktplaats. Claudia was de enige bieder. Eén euro, en ze vindt het nog steeds te duur."],
+["Claudia","Claudia en Kevin gaan trouwen. De ringen zijn al besteld: één gewone en één op kinderformaat."],["Claudia","Claudia zingt nog elk woord van de Backstreet Boys mee. De buren willen het niet meer, maar zij wil het nog steeds 'that way'."],
+["Danny","Danny heeft drie stofzuigers. Eén voor de vloer, één voor de bank en één voor als Mike ademt."],["Danny","Danny is fan van ADO Den Haag. Daar heeft hij geleerd om te verliezen met een glas wijn in zijn hand."],
+["Mike","Mike begeleidt op zijn werk mensen die hulp nodig hebben. Vanavond draait hij een dubbele dienst. Onbetaald."],["Mike","Mike en Danny: de één stofzuigt, de ander mag niet kruimelen. Het romantischste huishouden van Nederland."],["Mike","Mike zegt vanavond bijna niks. Niet omdat hij verlegen is. Hij maakt aantekeningen voor zijn werk."],
+["Michiel","Michiel zit meer uren in zijn games dan met Kim op de bank. Kim heeft het nagerekend. Tijdens een laadscherm."],["Michiel","Michiel kijkt bij elke vraag eerst of er een cheatcode voor is."],["Michiel","Michiel praat in zijn slaap. Hij zegt alleen maar 'nog één potje'."],["Michiel","Michiel bouwt in een game een kasteel in vier seconden. Thuis hangt er al drie jaar een plankje scheef."],
+["Kim","Kim valt na drie drankjes in slaap. Michiel noemt dat 'quality time'."],["Kim","Kim gilde in 1999 zo hard voor de Backstreet Boys dat haar stem nu nog steeds vals terugkaatst."],["Kim","Kim viert nieuwjaar elk jaar in de herhaling. Om twaalf uur ligt ze al te snurken."],
+["Britt","Britt is 16 en zegt 'weet ik' voordat je uitgepraat bent. Waar haar oplader ligt, weet ze nooit."],["Britt","Britt loopt op krukken en is nog steeds sneller weg dan wanneer je vraagt of ze de vaatwasser wil uitruimen."],["Britt","Britt heeft zes wekkers en een snoozeknop met eelt."],
+["Marly","Marly is 9 en zegt bij elke klus 'straks'. Straks is ze 18 en zegt ze het nog steeds."],["Marly","In de kamer van Marly is ooit een sok gevonden uit 2023. Hij leefde nog."],
+["Zoë","Zoë doet een radslag door de woonkamer. Drie vazen minder, één ouder met hartkloppingen meer."],["Zoë","Zoë traint zes keer per week. Kevin één keer per jaar, en dan scheurt zijn kuit."],["Zoë","Zoë landt elke salto perfect. Behalve de salto achterover als je zegt dat ze haar kamer moet opruimen."],
+["Tess","Tess is 4 en heeft vanavond de macht. Wie aan haar oliebol komt, verdwijnt."],["Tess","Lacht Tess ondeugend, dan weet je het: er is iets kapot, iets weg of iets onder het bankkussen."],["Tess","Tess is 4 en onderhandelt over bedtijd als een advocaat. Ze heeft nog nooit verloren."],["Tess","Tess is het enige familielid dat om twaalf uur nog wakker is zonder koffie."],
+["Truus","Truus de cavia piept harder dan Kim zingt. En zuiverder."],["Truus","Truus de cavia eet de hele dag, slaapt veel en doet verder niks. Ze lijkt steeds meer op Danny na een paar wijntjes."],["Truus","Truus de cavia hoort vannacht al het vuurwerk en denkt: eindelijk iemand die net zo hard piept als ik."],["Truus","Truus de cavia rent vaker een rondje dan Kevin. En ze heeft nog nooit een kuit gescheurd."],["Truus","Truus de cavia is de enige in huis die nooit zeurt. Daar kan deze hele tafel een voorbeeld aan nemen."],["Truus","Truus de cavia kreeg ook een uitnodiging voor deze quiz. Ze zei nee. Slimste keuze van de avond."],
+["Tess","Tess is 4 en kent nu al alle smoesjes om later naar bed te gaan. 'Nog één oliebol' is de nieuwste."],["Truus","Truus de cavia hoopt op het rustigste oud en nieuw ooit. Vuurwerkverbod! Ze kent de buren nog niet."],
+["Kevin", "Op je 39e een quiz leiden omdat je benen toch alleen maar afbreken. Gelukkig is het huwelijk ook gewoon efficiënt ingepland, scheelt weer een ongemakkelijk knietje."],["Kevin", "Als de quizmaster zelf nog nuchter genoeg was om de antwoorden te lezen, was dit een stuk spannender geweest."],["Kevin", "Je kunt zeggen wat je wilt, maar een man die z’n eigen kuitblessure als persoonlijkheid heeft gekozen, verdient respect. Of gewoon een kruk."],["Claudia", "Altijd knap hoe je op 1,57 meter toch nog zo’n indrukwekkend gebrek aan overzicht weet te bereiken."],["Claudia", "Een titel als manager terwijl je zelf nog zoekt naar de handleiding. En aan je gezicht te zien hebben de hormonen de microfoon alweer overgenomen."],["Claudia", "Veertig is maar een getal, maar aan tafel voelt het inmiddels als een waarschuwingsbord. We houden even afstand tot het onweer is gaan liggen."],["Zoë", "Zes keer per week je lichaam tot het uiterste drijven, maar voor een simpel antwoord ligt het verstand op de reservebank."],["Zoë", "Een sixpack van staal en een concentratieboog die na drie seconden omvalt. De genen hebben hier duidelijk keuzes gemaakt."],["Marly", "Twee keer per week in de sporthal, maar de rest van de week vergroeid met het scherm. Gelukkig kun je op een tablet ook niet verdwalen in je eigen rotzooi."],["Marly", "De grote mond staat altijd aan, de inzet duidelijk op spaarstand. Je hebt het tempo van een luiaard op een zondagmiddag."],["Kim", "Zorg dat je niet weer een onzichtbare muur tegenkomt op weg naar de bar. Sommige obstakels zie je pas als de schade al is aangericht."],["Michiel", "In een virtuele wereld ben je vast onverslaanbaar. In de echte wereld verlies je het zelfs van een simpele tussenstand."],["Michiel", "Geen extra levens, geen pauzeknop en geen controller om de schuld aan te geven. Sterkte."],["Britt", "Zestien jaar en nu al alles beter weten dan de rest van de kamer. Het is knap hoe zelfverzekerd je kunt zijn zonder enige reden."],["Britt", "De knieën houden het nauwelijks vol, maar je drang om je gelijk te halen draait op volle toeren."],["Britt", "Je favoriete boyband is al jaren uit elkaar, net als elke realistische kans dat jij deze ronde nog wint."],["Danny", "Morgen word je wakker en weet je toch niet meer dat je jezelf hier volledig voor schut hebt gezet. Best handig als geheugenverlies je superkracht is."],["Danny", "Zolang de glazen vol blijven, gaat de kwaliteit van je antwoorden in exact dezelfde lijn naar beneden."],["Mike", "Je friemelt zenuwachtig aan alles wat los en vast zit, behalve aan het juiste antwoord."],["Mike", "Lichaam aanwezig, geest al lang op weg naar huis. We hadden net zo goed een kartonnen bord kunnen neerzetten."]];
+const AUTO=[["Kevin",0],["Kim",0],["Danny",0],["Britt",0],["Michiel",0],["Zoë",0],["Claudia",0],["Marly",0],["Mike",0],["Tess",0],["Truus",0]];
+function autoRoast(r){const n=AUTO[r%AUTO.length][0],ls=PEOPLE.filter(p=>p[0]===n);return ls[(r*5+2)%ls.length]}
+let rq=[];function fillRq(){rq=PEOPLE.map((p,i)=>i).sort(()=>Math.random()-.5)}
+let rc={};function nextRoast(skip){if(!rq.length)fillRq();S.rq=rq;S.rc=rc;const all=rq.map((x,k)=>k),ks=all.filter(k=>!(skip||[]).includes(PEOPLE[rq[k]][0])),pool=ks.length?ks:all,cnt=k=>rc[PEOPLE[rq[k]][0]]||0;let best=pool[0];for(const k of pool)if(cnt(k)<cnt(best))best=k;const p=PEOPLE[rq.splice(best,1)[0]];rc[p[0]]=(rc[p[0]]||0)+1;snap();return p}
+const RS_SEC=10,RS_N=new Set(PEOPLE.map(p=>p[0])).size;let rsT=0,rsI=0,rsN=0,rsMax=0,rsEnd=0,rsWho=[];
+function roastShow(n){const o=$("rov");stopT();o.dataset.show=1;rsN=0;rsMax=n||0;rsWho=[];clearInterval(rsI);rsStep()}
+function rsTick(){const f=$("rsf"),t=$("rst");if(!f||!t)return;const rem=Math.max(0,rsEnd-Date.now()),s=Math.ceil(rem/1000);f.style.width=(rem/(RS_SEC*1000)*100)+"%";t.textContent=s}
+function rsStep(){clearTimeout(rsT);if(rsMax&&rsN>=rsMax){rsClose();return}const [n,l]=nextRoast(rsWho),o=$("rov");rsWho.push(n);rsN++;
+ o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><div class="kick">${rsMax?`Roast ${rsN} van ${rsMax} · schenk de shotjes maar in`:"Roastshow"} · de roast van</div><h2 class="title rn">${esc(n)}</h2><p class="rl">${esc(l)}</p><div class="rsbar"><i id="rsf"></i></div><div class="rst" id="rst"></div><button class="ghost" id="rsx">${rsMax?"Overslaan":"Stop de roastshow"}</button></div>`;
+ o.hidden=false;o.classList.remove("boom");void o.offsetWidth;o.classList.add("boom");drum(calm?0:.4);
+ rsEnd=Date.now()+RS_SEC*1000;clearInterval(rsI);rsI=setInterval(rsTick,250);rsTick();
+ say("De roast van "+n+". "+l);rsT=setTimeout(rsNext,RS_SEC*1000)}
+function rsClose(){clearTimeout(rsT);clearInterval(rsI);const o=$("rov"),was=!!o.dataset.show;delete o.dataset.show;o.hidden=true;hush();if(was&&S.v==="final"&&!S.fin.done)draw();if(was&&S.v==="round")introMaybe()}
+function rsNext(){if(vOn()&&speechSynthesis.speaking){rsT=setTimeout(rsNext,400);return}rsStep()}
+const vOn=()=>S.voice!==0&&"speechSynthesis" in window;
+let nlV=null;function pickV(){try{const v=speechSynthesis.getVoices();nlV=v.find(x=>/^nl[-_]NL/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}catch(e){}}
+try{if("speechSynthesis" in window){pickV();speechSynthesis.onvoiceschanged=pickV}}catch(e){}
+function hush(){try{"speechSynthesis" in window&&speechSynthesis.cancel()}catch(e){}}
+function say(t,queue,delay){if(!vOn())return;const go=()=>{try{if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\s+/g," ").trim());u.lang="nl-NL";if(nlV)u.voice=nlV;u.rate=1.02;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}};delay?setTimeout(go,delay):go()}
+let introDone=-1,pendRS=false,itT=[];
+function introMaybe(){if(S.v!=="round"||S.intro===0||introDone===S.r)return;introDone=S.r;showIntro()}
+function showIntro(){const o=$("intro"),r=R[S.r];itT.forEach(clearTimeout);itT=[];o.innerHTML=`<div class="rbox"><div class="kick">Ronde ${S.r+1} van ${R.length}</div><div class="cdn" id="icd"></div><h2 class="title itl hide" id="itl">${esc(r.n)}</h2></div>`;o.hidden=false;
+ const c=$("icd");let n=3;const step=()=>{if(o.hidden)return;if(n>0){c.textContent=n;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");tone(n===1?880:660,.2,.25,"triangle");n--;itT.push(setTimeout(step,calm?0:750))}else{c.style.display="none";const t=$("itl");t.classList.remove("hide");t.classList.add("boom");jingle();say("Ronde "+(S.r+1)+". "+r.n,0,600);itT.push(setTimeout(introClose,calm?300:2600))}};itT.push(setTimeout(step,250))}
+function jingle(){[523,659,784,1047,1319].forEach((f,k)=>tone(f,.5,.16,"triangle",k*.09));setTimeout(()=>crash(),450)}
+function introClose(){itT.forEach(clearTimeout);itT=[];$("intro").hidden=true}
+let wl=null;async function wake(){try{if("wakeLock" in navigator&&(!wl||wl.released)&&document.visibilityState==="visible")wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake()});
+let midT=0,midTo=0,midDone=false,midLast=-1;
+function nextMid(){const d=new Date();if(d.getHours()<1&&d.getDate()===1&&d.getMonth()===0)return new Date(d.getFullYear(),0,1,0,0,0);const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,0);return t}
+function midOpen(){const o=$("mid");stopT();rsClose();midTo=+nextMid();midDone=false;midLast=-1;const yr=new Date(midTo).getFullYear();
+ o.innerHTML=`<div class="rbox"><div class="kick" id="mk">Aftellen naar ${yr}</div><div class="cdn" id="mc"></div><p class="rl" id="ms"></p><p class="hint">Tik om terug te gaan naar de quiz</p></div>`;o.hidden=false;clearInterval(midT);midT=setInterval(midTick,200);midTick()}
+function midTick(){const rem=midTo-Date.now(),c=$("mc"),m=$("ms");if(!c)return;
+ if(rem<=0){if(midDone)return;midDone=true;const yr=new Date(midTo).getFullYear();$("mk").textContent="Gelukkig nieuwjaar!";c.outerHTML=`<div class="yr">${yr}</div>`;m.textContent="Proost! Dikke knuffel voor iedereen. Ook voor de verliezers.";crash&&crash();$("mid").classList.add("party");cv.style.zIndex=25;fwStart(3);confetti(260);setTimeout(()=>confetti(200),1500);return}
+ const sec=Math.ceil(rem/1000);if(sec>59){const h=Math.floor(sec/3600),mi=Math.floor(sec%3600/60),se=sec%60;c.textContent=(h?h+":"+String(mi).padStart(2,"0"):mi)+":"+String(se).padStart(2,"0");c.classList.toggle("long",h>0);m.textContent=sec>3600?"Nog even volhouden. De quiz is nog niet klaar.":"Tijd om de glazen te vullen!"}
+ else{c.classList.remove("long");if(sec!==midLast){midLast=sec;c.textContent=sec;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");m.textContent=sec>10?"Glazen vullen, iedereen erbij!":"Hardop meetellen!";if(sec<=10)tone(sec<=3?1200:880,.18,.3,"square")}}}
+function midClose(){$("mid").hidden=true;$("mid").classList.remove("party");cv.style.zIndex="";clearInterval(midT);midT=0;if(midDone)setTimeout(()=>{if(S.v!=="end")fwStop()},6000);draw()}
+setInterval(()=>{const d=new Date();if(d.getMonth()===11&&d.getDate()===31&&d.getHours()===23&&d.getMinutes()===59&&!window.__midA&&$("mid").hidden&&!midT){window.__midA=1;midOpen()}},1000);
+function roastMe(){clearTimeout(rsT);const [n,l]=nextRoast(),o=$("rov");delete o.dataset.show;o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><div class="kick">De roast van</div><h2 class="title rn">${esc(n)}</h2><p class="rl">${esc(l)}</p><p class="hint">Tik om verder te gaan</p></div>`;o.hidden=false;o.classList.remove("boom");void o.offsetWidth;o.classList.add("boom");drum(calm?0:.6);setTimeout(sad,700);say("De roast van "+n+". "+l,0,900)}
+function burnLine(i){if(!S.wb)S.wb={};if(S.wn==null)S.wn=0;if(S.wo==null)S.wo=Math.random()*WRONG.length|0;const k=S.r+"-"+S.q+"-"+i;if(!S.wp||S.wp.length!==WRONG.length)S.wp=WRONG.map((_,x)=>x).sort(()=>Math.random()-.5);if(S.wb[k]==null)S.wb[k]=S.wp[(S.wo+S.wn++)%WRONG.length];return WRONG[S.wb[k]]}
+const pick=(a,k)=>a[((k*7919)>>>0)%a.length];
+const fill=(t,o)=>t.replace(/\{(\w)\}/g,(m,c)=>o[c]).replace(/(<span[^>]*>)[Dd]e ([^<]*<\/span>),/g,"$1$2,").replace(/^(<span[^>]*>)?de /,(m,x)=>(x||"")+"De ");
+function roast(sc,key,fin){const srt=[...sc].sort((a,b)=>b.now-a.now),top=srt[0].now,bot=srt[srt.length-1].now,lead=srt.filter(x=>x.now===top),lose=srt.filter(x=>x.now===bot);
+ const nm=x=>`<span style="color:${COLS[x.i]}">${dn(S.t[x.i],x.i)}</span>`,L=lead.map(nm).join(" en "),V=lose.map(nm).join(" en "),D=top-bot,o={L,V,D};
+ if(top===bot)return [fill(pick(TIE,key),o)];
+ const out=[];
+ if(fin){out.push(fill(pick(FIN_W,key),o),fill(pick(FIN_V,key+1),o));return out}
+ out.push(lead.length===1?fill(pick(HYPE,key),o):`Gedeelde leiding voor ${L}. Nog niemand op handen, wel op de hielen.`);
+ out.push(fill(pick(S.r%2===0?FAM:ROAST,key+3),o));
+ if(D>=6)out.push(fill(pick(GAP.concat(BEHIND),key+S.r*3),o));else if(D<=1&&lead.length===1)out.push(fill(pick(CLOSE,key),o));else out.push(fill(pick(BEHIND,key+S.r*3),o));
+ return out}
+function shotCard(sc){const lo=Math.min(...sc.map(x=>x.add)),hi=Math.max(...sc.map(x=>x.add)),ls=sc.filter(x=>x.add===lo);
+ const who=lo===hi?"Iedereen":cap(ls.map(x=>`<span style="color:${COLS[x.i]}">${dn(S.t[x.i],x.i)}</span>`).join(" en "));
+ const why=lo===hi?"Deze ronde gelijk gespeeld. Dus: iedereen proost mee!":`Scoorden deze ronde het minst (${lo} punten). Hup, achterover!`;
+ return `<div class="shot hide" id="shotc"><div class="glass">🥃</div><div><b class="sh">SHOTJE!</b><p class="sw">${who}</p><p class="sy">${why}</p><p class="kid">Kinderen nemen een ranja-shotje. Ook schoon aan de haak.</p></div></div>`}
+function clink(){[2093,2637,3136].forEach((f,k)=>tone(f,.6,.12,"sine",k*.05))}
+function sad(){[392,370,349,330].forEach((f,k)=>tone(f,k<3?.38:.9,.18,"sawtooth",k*.4))}
+let rv=[];
+function reveal(sc,mx,lead){rv.forEach(clearTimeout);rv=[];const D=calm?0:1600;
+ const vd=$("vd");vd.classList.add("hide");sc.forEach(x=>{$("pl"+x.i).classList.add("hide")});
+ drum(D/1000);
+ rv.push(setTimeout(()=>{crash();fwBurst();sc.forEach(x=>{const f=$("fl"+x.i),c=$("ct"+x.i),p=$("pl"+x.i);if(!f)return;p.classList.remove("hide");f.style.width=(x.now/mx*100)+"%";
+  const t0=performance.now(),dur=calm?0:1200;(function up(t){const k=dur?Math.min(1,(t-t0)/dur):1;c.textContent=Math.round(x.old+(x.now-x.old)*k);if(k<1)requestAnimationFrame(up)})(t0)});
+  rv.push(setTimeout(()=>{if(!$("vd"))return;vd.classList.remove("hide");vd.classList.add("boom");lead.length<sc.length&&lead.forEach(x=>$("fl"+x.i)?.parentNode.classList.add("crown"));revealed=true;bar();
+  const ps=[...document.querySelectorAll("#ro p")];ps.forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");say(p.textContent,1);if(k===1&&lead.length<sc.length)sad()},calm?0:900+k*1600)))},calm?0:1300))},D))}
+function finReveal(){if(!S.t.some((t,i)=>num(S.fin.g[i])!==null)){const g=$("g0");g&&g.focus();return}
+ stopT();const b=$("rev");if(b){b.disabled=true;b.textContent="Spanning…"}drum(calm?0:2.2);
+ rv.forEach(clearTimeout);rv=[];rv.push(setTimeout(()=>{S.fin.done=1;crash();fwBurst();confetti(160);draw()},calm?0:2300))}
+function grand(one){rv.forEach(clearTimeout);rv=[];const cdn=$("cdn");let n=3;
+ const step=()=>{if(!$("cdn"))return;if(n>0){cdn.textContent=n;cdn.classList.remove("pop");void cdn.offsetWidth;cdn.classList.add("pop");tone(n===1?880:660,.25,.25,"triangle");n--;rv.push(setTimeout(step,calm?0:1000))}
+  else{drum(calm?0:1.6);rv.push(setTimeout(()=>{if(!$("win"))return;$("cd").classList.add("hide");$("cd").style.display="none";const w=$("win");w.classList.remove("hide");w.classList.add("boom");crash();confetti(320);fwStart(2);
+   [...document.querySelectorAll("#ro p")].forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");say(p.textContent,1);if(k===1&&one)sad()},calm?0:1600+k*1700)))},calm?0:1700))}};
+ step()}
+let roastSnd=-1;
+function scaleApp(){const a=$("app");if(!a)return;const vw=innerWidth,vh=innerHeight;let W,H;if(vw/vh>=1600/900){H=900;W=Math.round(900*vw/vh)}else{W=1600;H=Math.round(1600*vh/vw)}const k=vw/W;a.style.width=W+"px";a.style.height=H+"px";a.style.transform=`translate(-50%,-50%) scale(${k})`}
+function fit(){scaleApp();const st=$("stage"),m=st&&st.parentElement;if(!m)return;const H=m.clientHeight-96,W=m.clientWidth-24;let best=null;for(const k of [1.7,1.55,1.4,1.28,1.16,1.06,1]){st.style.width=(W/k)+"px";st.style.transform="translate(-50%,-50%)";const h=st.scrollHeight;if(h*k<=H){best=k;break}}if(best===null){st.style.width=W+"px";const h=st.scrollHeight;best=Math.min(1,H/h)}st.style.transform=`translate(-50%,-50%) scale(${best})`}
+function next(){
+ const n=qsOf(S.r).length;
+ if(S.v==="start"){S.at=null;S.v="round";S.r=0}
+ else if(S.v==="round"){if(n){S.v="q";S.q=0}else S.v="score"}
+ else if(S.v==="q"){if(S.q+1<n)S.q++;else{S.v="ans";S.q=0;S.show=0}}
+ else if(S.v==="ans"){S.burn=0;if(!S.show)S.show=1;else if(S.q+1<n){S.q++;S.show=0}else S.v="score"}
+ else if(S.v==="score"&&S.shots)S.v="shot";
+ else if(S.v==="score"||S.v==="shot"){if(S.r+1<R.length){S.r++;S.v="round";if(S.rshow!==0){pendRS=true;setTimeout(()=>{pendRS=false;roastShow(RS_N)},0)}}else{S.v="final";if(S.rshow!==0)setTimeout(()=>roastShow(RS_N),0)}}
+ else if(S.v==="final"){if(S.fin.done)S.v="end";else return}
+ draw();
+}
+function prev(){
+ const n=qsOf(S.r).length;
+ if(S.v==="round"){if(S.r>0){S.r--;S.v=S.shots?"shot":"score"}else S.v="start"}
+ else if(S.v==="shot")S.v="score";
+ else if(S.v==="q"){if(S.q>0)S.q--;else S.v="round"}
+ else if(S.v==="ans"){if(S.show)S.show=0;else if(S.q>0){S.q--;S.show=1}else{S.v="q";S.q=n-1}}
+ else if(S.v==="score"){if(n){S.v="ans";S.q=n-1;S.show=1}else S.v="round"}
+ else if(S.v==="final")S.v=S.shots?"shot":"score";
+ else if(S.v==="end")S.v="final";
+ draw();
+}
+document.addEventListener("input",e=>{let m=e.target.id.match(/^tn(\d)$/);if(m){S.t[+m[1]].n=e.target.value;snap();return}m=e.target.id.match(/^g(\d)$/);if(m){S.fin.g[+m[1]]=e.target.value;snap()}});
+document.addEventListener("click",e=>{
+ if(e.target.closest("#intro")){introClose();return}
+ if(e.target.closest("#rov")){if($("rov").dataset.show&&!e.target.closest("#rsx")){audio();rsStep()}else rsClose();return}
+ if(e.target.closest("#mid")){midClose();return}
+ const b=e.target.closest("button");if(!b)return;
+ audio();wake();
+ if(b.id==="midb"){midOpen();return}
+ if(b.id==="next")next();else if(b.id==="prev")prev();
+ else if(b.dataset.sj){if(S.v!=="round")return;const [a,t]=b.dataset.sj.split("-").map(Number);S.sj[a]={to:t,r:S.r};clink();draw()}
+ else if(b.dataset.sjx){if(S.v!=="round")return;delete S.sj[+b.dataset.sjx];draw()}
+ else if(b.id==="shot"){S.shots=S.shots?0:1;draw()}
+ else if(b.id==="plus"){if(tmr){left+=15;tT=Math.max(tT,left);paintT()}else if(left<=0)runT(15);else{left+=15;tT=left;paintT()}}
+ else if(b.id==="st"){runT(tT);b.remove();const r=$("rt");if(r)r.hidden=false;const n=$("next");if(n)n.className="go"}
+ else if(b.id==="roastb")roastMe();
+ else if(b.id==="rsb"){if(!rq.length&&!Object.keys(rc).length)fillRq();if(rq.length)roastShow(rq.length);else{const o=$("rov");delete o.dataset.show;o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><h2 class="title rn">Alles is al vertoond!</h2><p class="hint">Tik om terug te gaan</p></div>`;o.hidden=false}}
+ else if(b.id==="rsh"){S.rshow=S.rshow===0?1:0;draw()}
+ else if(b.id==="vch"){S.voice=S.voice===0?1:0;if(S.voice)say("De voorleesstem staat aan. Proost!");else hush();draw()}
+ else if(b.id==="ith"){S.intro=S.intro===0?1:0;draw()}
+ else if(b.id==="burnb"){S.burn=1;draw();if(S.t.some((t,i)=>!(S.ok[S.r+"-"+S.q]||[]).includes(i)))sad()}
+ else if(b.id==="rt")runT(S.v==="final"?S.secs*2:0);
+ else if(b.id==="rev")finReveal();
+ else if(b.id==="unrev"){S.fin.done=0;draw()}
+ else if(b.id==="home"){S.at={v:S.v,r:S.r,q:S.q,show:S.show};S.v="start";draw()}
+ else if(b.id==="resume"){Object.assign(S,S.at);S.at=null;draw()}
+ else if(b.id==="pick"){S.pick=!S.pick;draw()}
+ else if(b.dataset.r){S.at=null;S.pick=0;S.r=+b.dataset.r;S.v="round";S.q=0;S.show=0;draw()}
+ else if(b.id==="fs"){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;try{const p=f&&f.call(d);p&&p.catch&&p.catch(()=>{})}catch(_){}}
+ else if(b.id==="more"){S.t.push(mk(NAMES[S.t.length]));draw()}
+ else if(b.id==="less"){S.t.pop();draw()}
+ else if(b.dataset.s){S.secs=+b.dataset.s;draw()}
+ else if(b.id==="again"&&!b.dataset.sure){const o=b.textContent;b.dataset.sure=1;b.textContent="Zeker weten? Tik nog een keer";b.classList.add("warn");setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=o;b.classList.remove("warn")}},4000)}
+ else if(b.id==="again"){const n=S.t.map(t=>t.n),s=S.secs;S=fresh();S.secs=s;S.t=n.map(mk);rq=[];rc={};draw()}
+ else if(b.dataset.ok){toggleOk(+b.dataset.ok)}
+});
+document.addEventListener("keydown",e=>{
+ if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ if(!$("intro").hidden){e.preventDefault();introClose();return}
+ if(!$("rov").hidden){e.preventDefault();if($("rov").dataset.show&&(e.key==="ArrowRight"||e.key===" "))rsStep();else if(e.key==="Escape"||!$("rov").dataset.show)rsClose();return}
+ if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();if(S.v!=="end")next()}
+ else if(e.key==="ArrowLeft"){e.preventDefault();if(S.v!=="start")prev()}
+ else if(S.v==="ans"&&S.show&&/^[1-4]$/.test(e.key)&&+e.key<=S.t.length){audio();toggleOk(+e.key-1)}
+});
+/* fireworks */
+const cv=$("fw"),cx=cv.getContext("2d");let P=[],raf=0,rate=0;
+(function(){const g=$("garland");if(!g)return;const C=["#ff7a2f","#4cc3ff","#ffe27a","#ff6fae","#7dffa8"];let h="";for(let i=0;i<40;i++){const p=(i%2?.5:0)+0.5;h+=`<i style="--c:${C[i%C.length]};--d:${(-(i*0.37)%1.6).toFixed(2)}s;--y:${(9+Math.sin(i*Math.PI/1)*0+ (i%2?4:8))}px"></i>`}g.innerHTML=h})();
+let RK=[];const IDLE=.12;
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fwStart(k){if(calm)return;rate=k;cv.width=cv.clientWidth;cv.height=cv.clientHeight;if(!raf)raf=requestAnimationFrame(tick)}
+function fwStop(){rate=calm?0:IDLE;if(!calm){cv.width=cv.clientWidth;cv.height=cv.clientHeight;if(!raf)raf=requestAnimationFrame(tick)}}
+function confetti(n){if(calm)return;cv.width=cv.clientWidth;cv.height=cv.clientHeight;const C=["#ff7a2f","#4cc3ff","#ffe27a","#ff6fae","#ffffff","#7dffa8"];for(let i=0;i<n;i++)P.push({k:1,x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*2,vy:1.5+Math.random()*2.5,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:6+Math.random()*6,h:10+Math.random()*8,l:1,c:C[Math.random()*C.length|0]});if(!raf)raf=requestAnimationFrame(tick)}
+function fwBurst(){if(calm)return;fwStart(2.5);setTimeout(()=>{if(S.v==="score")rate=.5},2500)}
+function tick(){
+ cx.clearRect(0,0,cv.width,cv.height);
+ if(rate&&Math.random()<.03*rate){const side=rate<=IDLE,x=side?(Math.random()<.5?Math.random()*.2:.8+Math.random()*.2)*cv.width:Math.random()*cv.width,ty=cv.height*(.08+Math.random()*(side?.3:.35)),c=["#ff7a2f","#4cc3ff","#ffe27a","#ffffff","#ff6fae"][Math.random()*5|0];RK.push({x,y:cv.height-60,ty,c,vx:(Math.random()-.5)*.8})}
+ RK=RK.filter(r=>{r.y-=9;r.x+=r.vx;P.push({x:r.x,y:r.y+6,vx:(Math.random()-.5)*.4,vy:1,l:.5,c:"#ffd9a0"});if(r.y<=r.ty){const n=rate<=IDLE?50:70;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1+Math.random()*3.5;P.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:r.c})}return false}return true});
+ P=P.filter(p=>(p.l-=p.k?.0025:.012)>0&&p.y<cv.height+40);
+ for(const p of P){if(p.k){p.x+=p.vx+Math.sin(p.y/40);p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.l*2);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));cx.restore();continue}
+  p.x+=p.vx;p.y+=p.vy;p.vy+=.035;cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,2.5,2.5)}
+ cx.globalAlpha=1;
+ raf=(rate||P.length||RK.length)?requestAnimationFrame(tick):0;
+}
+scaleApp();setTimeout(()=>{if(!rate)fwStop()},800);addEventListener("resize",()=>{scaleApp();fit()});addEventListener("orientationchange",()=>setTimeout(()=>{scaleApp();fit()},300));try{const ro=new ResizeObserver(()=>fit());ro.observe($("stage"));ro.observe($("stage").parentElement)}catch(e){}
+document.fonts&&document.fonts.ready.then(fit);
+/* keep state across reloads */
+function snap(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem("vp-test",JSON.stringify(S))}catch(e){}}
+const ok=d=>d&&d.v&&Array.isArray(d.t)&&d.ok&&typeof d.ok==="object"&&d.fin&&d.sj&&d.r<R.length;
+let started=false;
+function oops(e){try{const st=$("stage");if(st)st.innerHTML=`<div class="title">Oeps!</div><p class="sub">Er ging iets mis bij het laden. Maak een screenshot van dit scherm voor Claude.</p><p class="note">${esc(String(e&&e.message||e))}</p><div class="nav"><button class="go" id="hardreset">Quiz opnieuw laden</button></div>`;fit()}catch(_){}}
+function start(d){if(started)return;started=true;if(!ok(d)){try{d=JSON.parse(localStorage.getItem("vp-test"))}catch(e){d=null}}if(ok(d))S=d;
+ if(Array.isArray(S.rq)&&S.rq.every(i=>i<PEOPLE.length)){rq=S.rq;rc=S.rc||{}}
+ try{draw()}catch(e){try{const n=S.t&&S.t.map?S.t.map(t=>t.n):null;S=fresh();if(n)S.t=n.map(mk);draw()}catch(e2){oops(e2)}}}
+addEventListener("error",e=>{if(!started||!$("stage").innerHTML.trim())oops(e.error||e.message)});
+document.addEventListener("click",e=>{if(e.target.id==="hardreset"){try{localStorage.removeItem("vp-test")}catch(_){}S=fresh();started=false;start({})}},true);
+try{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})}catch(e){start({})}
+setTimeout(()=>{if(!started)start({})},1500);
+}
+</script>
+</body>
+</html>
