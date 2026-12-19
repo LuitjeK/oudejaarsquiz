@@ -34,6 +34,7 @@ header:empty{display:none}
 .home{background:#24304a;color:var(--ink);font-size:32px;padding:8px 26px;min-height:72px}
 .rounds button{background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font-weight:700;font-size:22px;min-height:52px}.rounds button:hover{background:#24304a}
 </style>
+<div id="rot" aria-hidden="true">📱 Draai je scherm een kwartslag voor de beste weergave</div>
 <div id="app"><header id="hdr"></header>
 
 <style>
@@ -161,7 +162,8 @@ canvas#fw{z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-eve
 #garland i{width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 12px 3px var(--c);margin-top:var(--y);animation:bulb 1.6s ease-in-out infinite;animation-delay:var(--d)}
 @keyframes bulb{50%{opacity:.35;box-shadow:0 0 4px 1px var(--c)}}
 .warn{background:#c0392b!important;color:#fff!important}
-.mid.party{background:#05080e99}.mid .cdn{margin:24px 0 8px;font-size:260px;font-variant-numeric:tabular-nums}.mid .cdn.long{font-size:200px}.mid .yr{font-family:Fredoka;font-weight:700;font-size:300px;line-height:1;background:linear-gradient(90deg,#ff7a2f,#ffe27a,#4cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:boom .9s cubic-bezier(.2,1.6,.4,1)}
+#rot{display:none}@media (orientation:portrait) and (max-width:820px){#rot{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:40;background:#141d2dee;color:#f4f1ea;border:1px solid #34405a;border-radius:12px;padding:8px 12px;font:700 14px/1.3 Nunito,system-ui,sans-serif;text-align:center;pointer-events:none}}
+.rov.mid{z-index:23}.mid.party{background:#05080ee6}.mid .cdn{margin:24px 0 8px;font-size:260px;font-variant-numeric:tabular-nums}.mid .cdn.long{font-size:200px}.mid .yr{font-family:Fredoka;font-weight:700;font-size:300px;line-height:1;background:linear-gradient(90deg,#ff7a2f,#ffe27a,#4cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:boom .9s cubic-bezier(.2,1.6,.4,1)}
 .hint{color:var(--dim);font-size:24px;margin-top:22px}
 .rov.intro{z-index:22;background:radial-gradient(circle at 50% 45%,#1d2a48,#05080e 70%)}.intro .cdn{font-size:300px}.itl{font-size:190px;color:var(--spark);margin-top:10px}.intro .kick{font-size:44px}
 </style>
@@ -176,10 +178,10 @@ canvas#fw{z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-eve
 const R=[
 {n:"Vossenronde",i:"Alles over vossen. Moeilijker dan je denkt.",qs:[
 {"m":1,"q":"Welke Noorse band vraagt zich in dit nummer af wat de vos zegt?","a":"Ylvis – The Fox (What Does the Fox Say?)","f":"Uit 2013. Het antwoord op de vraag weet nog steeds niemand."},
-{"q":"Tot welke dierenfamilie hoort de vos?","a":"De hondachtigen (Canidae)","f":"Net als de wolf. Een vos eet wel maar een halve kilo per dag. Danny bij een buffet eet meer."},
+{"q":"Tot welke dierenfamilie hoort de vos?","a":"De hondachtigen (Canidae)","f":"Net als de wolf. Een vos eet maar zo'n halve kilo per dag. Danny bij een buffet eet meer."},
 {"q":"Welke vos heeft in verhouding tot zijn lijf de grootste oren?","a":"De fennek (woestijnvos)","k":1,"f":"Die oren werken als airco: ze geven warmte af."},
 {"q":"Wie schreef het boek De Kleine Prins, waarin de vos getemd wil worden?","a":"Antoine de Saint-Exupéry","f":"Hij was ook piloot. Zijn boek is een van de meest vertaalde ter wereld."},
-{"q":"Hoe noem je een mannetjesvos?","a":"Een rekel","f":"Het vrouwtje heet een moer. Een reu is een mannetjeshond: bijna goed is ook fout."},
+{"q":"Hoe noem je een mannetjesvos?","a":"Een rekel (reu rekenen we ook goed)","f":"Het vrouwtje heet een moer. Reu is eigenlijk het woord voor een mannetjeshond, maar je hoort het ook bij de vos. Dus geen discussie aan tafel."},
 {"q":"Hoe heet de burcht van Reinaert de Vos?","a":"Malpertuus","f":"Er bestaan ook echte vossenburchten die 'Malpertuus' worden genoemd."},
 {"q":"Hoelang is een vos ongeveer drachtig?","a":"7 à 8 weken (49 tot 55 dagen)","o":["3 weken","7 à 8 weken","4 maanden","9 maanden"],"c":1,"f":"Korter dan je denkt. Vossen krijgen eenmaal per jaar jongen, rond maart-april."},
 {"q":"Wat is de wetenschappelijke naam van de rode vos?","a":"Vulpes vulpes","o":["Vulpes vulpes","Felis catus","Canis lupus","Vulpes lagopus"],"c":0,"f":"Canis lupus is de wolf, Vulpes lagopus de poolvos."}]},
@@ -219,22 +221,22 @@ const R=[
 {"q":"Welk woord werd in 2026 Kinderwoord van het Jaar in Vlaanderen? Je zegt het als iets mislukt.","a":"Faah","j":1,"o":["Glamour","Skibidi","Faah","Bruh"],"c":2,"f":"Bijvoorbeeld: 'We hebben veel huiswerk, faah.' Of: 'We staan achter, faah.'"},
 {"q":"Dictionary.com koos een achtervoegsel als woord van 2026, zoals in 'sleepmaxxen'. Welk?","a":"-maxxing","j":1,"o":["-ish","-maxxing","-slay","-core"],"c":1,"f":"Dus: Kevin gaat vanavond voor 'oliebolmaxxing'."},
 {"q":"Hoe heet de Roblox-game waarin je een tuintje kweekt, die ooit meer spelers tegelijk had dan Fortnite?","a":"Grow a Garden","j":1,"o":["Adopt Me","Grow a Garden","Brookhaven","Blox Fruits"],"c":1,"f":"Op het record speelden er ruim 21 miljoen mensen tegelijk. Een tuintjesspel!"}]},
-{n:"Schattingsronde",i:"Wie zit er het dichtst bij? Dat team krijgt het punt.",qs:[
+{n:"Schattingsronde",est:1,i:"Wie zit er het dichtst bij? Dat team krijgt het punt.",qs:[
 {"m":5,"q":"In welk jaar kwam dit Top 2000-nummer uit?","a":"1975 (Queen – Bohemian Rhapsody)","f":"Het stond vaker op 1 in de Top 2000 dan welk ander nummer ook. Meezingen mag, headbangen ook."},
 {"q":"Hoeveel treden moet je klimmen in de Domtoren van Utrecht?","a":"465","f":"De toren is 112,32 meter hoog, de hoogste kerktoren van Nederland."},
 {"q":"Hoe hoog is de Eiffeltoren?","a":"330 meter","f":"Sinds 2022, toen er een nieuwe antenne van 6 meter bovenop kwam."},
 {"q":"Hoe lang is de Afsluitdijk?","a":"32 kilometer","f":"In 1932 gesloten. 32 kilometer, 1932: makkelijk te onthouden."},
 {"q":"Hoe hoog is de Mount Everest?","a":"8.849 meter","f":"Dat is ruim 78 keer de Domtoren op elkaar."},
 {"q":"Hoeveel inwoners had Nederland eind september 2026? Zo precies mogelijk!","a":"18,19 miljoen","f":"De bevolking groeide in 2026 voor het vierde jaar op rij minder hard."},
-{"q":"Hoeveel medailles waren er in totaal te winnen op de Winterspelen van 2026?","a":"348","f":"116 onderdelen, dus 116 keer goud, zilver en brons."},
-{"q":"Hoeveel kilometer is de Elfstedentocht?","a":"Ongeveer 200 kilometer","f":"Langs alle elf Friese steden. Kevin doet er met zijn kuiten een jaar over."}]},
+{"q":"Hoeveel kilometer staat de maan gemiddeld van de aarde?","a":"384.400 kilometer","f":"Een vuurpijl die 100 kilometer per uur vliegt, is er na zo'n 160 dagen. Maar ja: vuurwerkverbod."},
+{"q":"Hoeveel bar druk staat er op een fles champagne?","a":"Ongeveer 6 bar","f":"Meer dan twee keer zoveel als in een autoband. Een kurk kan er met zo'n 40 kilometer per uur uit knallen: nooit op Kevins kuiten richten."}]},
 {n:"Jaaroverzicht 2026",i:"Wat weet jij nog van het afgelopen jaar?",qs:[
 {"m":6,"q":"Met dit nummer won zangeres Dara het Songfestival 2026. Voor welk land?","a":"Bulgarije (Dara – Bangaranga)","f":"De eerste Songfestivalzege ooit voor Bulgarije. Nederland deed niet mee."},
-{"q":"Spanje won de WK-finale met 1-0 na verlenging. Wie scoorde?","a":"Ferran Torres","f":"In de tweede helft van de verlenging, tegen Argentinië. Messi kon naar huis."},
-{"q":"Welke prijs won Oranje wél op het WK?","a":"De Fair Play-prijs","o":["De Fair Play-prijs","Beste jonge speler","Beste keeper","Mooiste goal"],"c":0,"f":"Het netste team van het toernooi. Ook een prijs!"},
+{"q":"Spanje won de WK-finale met 1-0 na verlenging. Wie scoorde?","a":"Ferran Torres","f":"In de tweede helft van de verlenging, tegen een Argentinië met tien man. Messi kon naar huis."},
+{"q":"Welke prijs won Oranje wél op het WK?","a":"De Fair Play-prijs","o":["De Fair Play-prijs","Beste jonge speler","Beste keeper","Mooiste goal"],"c":0,"f":"Oranje kreeg het hele toernooi maar drie gele kaarten, allemaal in de eerste wedstrijd tegen Japan. Ook een prijs!"},
 {"q":"Hoeveel gouden medailles won Nederland op de Winterspelen van 2026?","a":"10","f":"Een record! Femke Kok won onder meer goud op de 500 meter, vóór Jutta Leerdam."},
 {"q":"Wie werd in 2026 wereldkampioen Formule 1?","a":"Kimi Antonelli","f":"De jonge Italiaan won voor Mercedes en werd de jongste wereldkampioen ooit."},
-{"q":"Wie werd in februari 2026 de jongste premier van Nederland ooit?","a":"Rob Jetten","f":"Hij was 38 en leidt een kabinet van D66, CDA en VVD."},
+{"q":"Wie werd in februari 2026 de jongste premier van Nederland ooit?","a":"Rob Jetten","f":"Hij was 38 en leidt een minderheidskabinet van D66, CDA en VVD."},
 {"q":"Van Dale koos 'koeltekaart' als Woord van het Jaar 2026. Wat is een koeltekaart?","a":"Een kaart met plekken waar je kunt afkoelen tijdens een hittegolf","o":["Een kaart met plekken waar je kunt afkoelen tijdens een hittegolf","Een kortingskaart voor ijsjes","Een kerstkaart voor iemand die je niet mag","Een weerkaart met de koudste plekken"],"c":0,"f":"Zoals bibliotheken en buurthuizen. Na de hete zomer van 2026 zochten veel mensen er een."},
 {"q":"Sinds wanneer geldt het landelijke vuurwerkverbod voor consumenten?","a":"1 augustus 2026","o":["1 januari 2026","1 juli 2026","1 augustus 2026","1 december 2026"],"c":2,"f":"Dit is de eerste jaarwisseling met het verbod. Alleen sterretjes en ander licht vuurwerk mogen nog. Team Vuurpijlen bestaat dus eigenlijk niet meer."}]},
 {n:"Familieronde",i:"Hoe goed ken jij deze familie eigenlijk?",qs:[
@@ -330,7 +332,7 @@ function draw(){
   <button class="ghost" id="vch" aria-pressed="${S.voice!==0}">🗣️ Voorleesstem: ${S.voice!==0?"aan":"uit"}</button>
   <button class="ghost" id="ith" aria-pressed="${S.intro!==0}">🎬 Tv-opening: ${S.intro!==0?"aan":"uit"}</button></div>
   <div class="lbl">Direct naar ronde</div>
-  <div class="rounds" style="margin-top:6px">${R.map((r,i)=>`<button data-r="${i}">${i+1}. ${esc(r.n)}</button>`).join("")}</div></div>`:""}
+  <div class="rounds" style="margin-top:6px">${R.map((r,i)=>`<button data-r="${i}">${i+1}. ${esc(r.n)}</button>`).join("")}</div><p class="hint" style="margin-top:14px">Toetsenbord: pijl rechts of spatie = verder · pijl links = terug · 1 t/m 4 = team fout of goed bij de antwoorden</p></div>`:""}
   <p class="hint">Zo werkt het: elk team schrijft de antwoorden op. Na elke ronde komen de antwoorden in beeld en tikt de quizmaster per antwoord aan welke teams het fout hadden. Die krijgen geen punt, maar wel een roast.</p>`;
   fwStart(.6);
  }else if(S.v==="round"){
@@ -360,7 +362,7 @@ function draw(){
   ${S.show?`<div><div class="ans">${x.o?`${"ABCD"[x.c]}: `:""}${esc(x.a||"Geen antwoord ingevuld")}</div></div>
   ${x.f?`<p class="fact"><b>Wist je dat?</b> ${esc(x.f)}</p>`:""}
   </div><div>
-  <div class="lbl">Wie had het fout? Tik op dat team: geen punt, wel een roast</div>
+  <div class="lbl">${r.est?"Wie zat er NIET het dichtst bij? Tik op die teams: geen punt, wel een roast":"Wie had het fout? Tik op dat team: geen punt, wel een roast"}</div>
   <div class="who">${S.t.map((t,i)=>{const bad=!(S.ok[S.r+"-"+S.q]||[]).includes(i);return `<button class="tg${bad?" bad":""}" style="--c:${COLS[i]}" data-ok="${i}" aria-pressed="${bad}">${bad?"✗ ":"✓ "}${tn(t,i)}</button>`}).join("")}</div>
   ${S.show?`<div class="burns">${S.t.map((t,i)=>(S.ok[S.r+"-"+S.q]||[]).includes(i)?"":`<p${S.lb===i?"":' class="old"'}>${fill(burnLine(i),{V:`<span style="color:${COLS[i]}">${dn(t,i)}</span>`})}</p>`).join("")}</div>`:""}</div></div>`:""}
   <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${!S.show?"Toon antwoord":S.q+1<qs.length?"Volgend antwoord":"Naar de tussenstand!"}</button></div>`;
@@ -393,9 +395,9 @@ function draw(){
  }else if(S.v==="final"){
   const w=finW(),dn2=S.fin.done;
   stage.innerHTML=`<div class="kick">De finale · 10 bonuspunten</div><h2 class="title st">${dn2?"Het antwoord is…":"De finalevraag!"}</h2>
-  ${dn2?"":`<div class="cue">Quizmaster: zet <b>nummer 8</b> aan voor de spanning</div><p class="sub">Elk team schrijft één getal op. Het team dat het dichtst bij zit, krijgt er <b style="color:var(--spark)">10 bonuspunten</b> bij.</p>`}
+  ${dn2?"":`<div class="cue">Quizmaster: zet <b>nummer 8</b> aan voor de spanning</div><p class="sub">Elk team schrijft één getal op. Zonder telefoon of rekenmachine! Het team dat het dichtst bij zit, krijgt er <b style="color:var(--spark)">10 bonuspunten</b> bij.</p>`}
   <h2 class="q sm">${esc(FINAL.q)}</h2>
-  ${dn2?`<div><div class="ans big">${nl(FINAL.a)}</div></div><p class="fact"><b>Uitleg:</b> ${esc(FINAL.f)}</p>`:`<svg id="tm" class="tm" viewBox="0 0 100 100" aria-label="Timer"><circle cx="50" cy="50" r="45"/><circle class="f" cx="50" cy="50" r="45"/><text x="50" y="58">${S.secs*2}</text></svg>`}
+  ${dn2?`<div><div class="ans big">${nl(FINAL.a)}</div></div><p class="fact"><b>Uitleg:</b> ${esc(FINAL.f)}</p>`:`<svg id="tm" class="tm tmo" viewBox="0 0 100 100" aria-label="Timer"><circle cx="50" cy="50" r="45"/><circle class="f" cx="50" cy="50" r="45"/><text x="50" y="58">${S.secs*2}</text></svg>`}
   <div class="guess">${S.t.map((t,i)=>{const g=num(S.fin.g[i]),win=dn2&&w.includes(i);return `<div class="gb${win?" win":""}" style="--c:${COLS[i]}"><label for="g${i}">${tn(t,i)}</label>
    ${dn2?`<b class="gv">${g===null?"–":nl(g)}</b><span class="gd">${g===null?"geen gok":`${nl(Math.abs(g-FINAL.a))} ernaast`}</span>${win?`<span class="x2">+10!</span>`:""}`
    :`<input id="g${i}" inputmode="numeric" placeholder="Gok van het team" value="${esc(S.fin.g[i]??"")}">`}</div>`}).join("")}</div>
@@ -405,7 +407,7 @@ function draw(){
   const sc=S.t.map((t,i)=>({i,s:ft(t,i)})),top=Math.max(...sc.map(t=>t.s)),w=sc.filter(t=>t.s===top),mx=Math.max(1,top);
   const nm=x=>`<span style="color:${COLS[x.i]}">${dn(S.t[x.i],x.i)}</span>`;
   stage.innerHTML=`<div id="cd" class="cd"><div class="cue">Quizmaster: zet <b>nummer 9</b> klaar en start hem bij de onthulling!</div><div class="kick">En de winnaar van de grote oudejaarsquiz is…</div><div class="cdn" id="cdn"></div></div>
-  <div id="win" class="hide wn"><div class="two"><div>${HERO}<div class="kick">Gelukkig nieuwjaar!</div>
+  <div id="win" class="hide wn" style="display:none"><div class="two"><div>${HERO}<div class="kick">Gelukkig nieuwjaar!</div>
   <h1 class="title huge">${w.length===1?cap(nm(w[0]))+"!":"Gelijkspel!"}</h1>
   <div class="podium">${[...sc].sort((a,b)=>b.s-a.s).map((x,k)=>`<div class="pd" style="--c:${COLS[x.i]};--h:${Math.max(18,x.s/mx*100)}%"><b>${x.s}</b><div class="col">${k===0&&w.length===1?"👑":k+1}</div><span>${tn(S.t[x.i],x.i)}</span></div>`).join("")}</div>
   <p class="sub">${w.length===1?`Met ${top} punten de beste familieleden van het jaar.`:`${cap(w.map(nm).join(" en "))} hebben allebei ${top} punten. Tijd voor een beslissende oliebol-eetwedstrijd?`}</p></div><div>
@@ -444,6 +446,7 @@ const PEOPLE=[["Kevin", "Kevins kuiten zijn zo vaak gescheurd dat zijn fysiother
 ["Zoë","Zoë doet een radslag door de woonkamer. Drie vazen minder, één ouder met hartkloppingen meer."],["Zoë","Zoë traint zes keer per week. Kevin één keer per jaar, en dan scheurt zijn kuit."],["Zoë","Zoë landt elke salto perfect. Behalve de salto achterover als je zegt dat ze haar kamer moet opruimen."],
 ["Tess","Tess is 4 en heeft vanavond de macht. Wie aan haar oliebol komt, verdwijnt."],["Tess","Lacht Tess ondeugend, dan weet je het: er is iets kapot, iets weg of iets onder het bankkussen."],["Tess","Tess is 4 en onderhandelt over bedtijd als een advocaat. Ze heeft nog nooit verloren."],["Tess","Tess is het enige familielid dat om twaalf uur nog wakker is zonder koffie."],
 ["Truus","Truus de cavia piept harder dan Kim zingt. En zuiverder."],["Truus","Truus de cavia eet de hele dag, slaapt veel en doet verder niks. Ze lijkt steeds meer op Danny na een paar wijntjes."],["Truus","Truus de cavia hoort vannacht al het vuurwerk en denkt: eindelijk iemand die net zo hard piept als ik."],["Truus","Truus de cavia rent vaker een rondje dan Kevin. En ze heeft nog nooit een kuit gescheurd."],["Truus","Truus de cavia is de enige in huis die nooit zeurt. Daar kan deze hele tafel een voorbeeld aan nemen."],["Truus","Truus de cavia kreeg ook een uitnodiging voor deze quiz. Ze zei nee. Slimste keuze van de avond."],
+["Kim","Kim slaapt om tien uur, loopt tegen ramen op en gilt bij de Backstreet Boys. Eigenlijk is ze gewoon een mot."],["Zoë","Zoë kan een salto, een radslag en een split. Alleen 'sorry' zeggen lukt haar nog steeds niet."],["Tess","Tess knipte gaten in haar sokken tegen warme voeten. Over twintig jaar knipt ze op dezelfde manier gaten in jullie spaarrekening."],["Truus","Truus de cavia heeft nog nooit een quizvraag fout gehad. Ze zegt gewoon niks. Neem een voorbeeld, Michiel."],
 ["Tess","Tess is 4 en kent nu al alle smoesjes om later naar bed te gaan. 'Nog één oliebol' is de nieuwste."],["Truus","Truus de cavia hoopt op het rustigste oud en nieuw ooit. Vuurwerkverbod! Ze kent de buren nog niet."],
 ["Kevin", "Op je 39e een quiz leiden omdat je benen toch alleen maar afbreken. Gelukkig is het huwelijk ook gewoon efficiënt ingepland, scheelt weer een ongemakkelijk knietje."],["Kevin", "Als de quizmaster zelf nog nuchter genoeg was om de antwoorden te lezen, was dit een stuk spannender geweest."],["Kevin", "Je kunt zeggen wat je wilt, maar een man die z’n eigen kuitblessure als persoonlijkheid heeft gekozen, verdient respect. Of gewoon een kruk."],["Claudia", "Altijd knap hoe je op 1,57 meter toch nog zo’n indrukwekkend gebrek aan overzicht weet te bereiken."],["Claudia", "Een titel als manager terwijl je zelf nog zoekt naar de handleiding. En aan je gezicht te zien hebben de hormonen de microfoon alweer overgenomen."],["Claudia", "Veertig is maar een getal, maar aan tafel voelt het inmiddels als een waarschuwingsbord. We houden even afstand tot het onweer is gaan liggen."],["Zoë", "Zes keer per week je lichaam tot het uiterste drijven, maar voor een simpel antwoord ligt het verstand op de reservebank."],["Zoë", "Een sixpack van staal en een concentratieboog die na drie seconden omvalt. De genen hebben hier duidelijk keuzes gemaakt."],["Marly", "Twee keer per week in de sporthal, maar de rest van de week vergroeid met het scherm. Gelukkig kun je op een tablet ook niet verdwalen in je eigen rotzooi."],["Marly", "De grote mond staat altijd aan, de inzet duidelijk op spaarstand. Je hebt het tempo van een luiaard op een zondagmiddag."],["Kim", "Zorg dat je niet weer een onzichtbare muur tegenkomt op weg naar de bar. Sommige obstakels zie je pas als de schade al is aangericht."],["Michiel", "In een virtuele wereld ben je vast onverslaanbaar. In de echte wereld verlies je het zelfs van een simpele tussenstand."],["Michiel", "Geen extra levens, geen pauzeknop en geen controller om de schuld aan te geven. Sterkte."],["Britt", "Zestien jaar en nu al alles beter weten dan de rest van de kamer. Het is knap hoe zelfverzekerd je kunt zijn zonder enige reden."],["Britt", "De knieën houden het nauwelijks vol, maar je drang om je gelijk te halen draait op volle toeren."],["Britt", "Je favoriete boyband is al jaren uit elkaar, net als elke realistische kans dat jij deze ronde nog wint."],["Danny", "Morgen word je wakker en weet je toch niet meer dat je jezelf hier volledig voor schut hebt gezet. Best handig als geheugenverlies je superkracht is."],["Danny", "Zolang de glazen vol blijven, gaat de kwaliteit van je antwoorden in exact dezelfde lijn naar beneden."],["Mike", "Je friemelt zenuwachtig aan alles wat los en vast zit, behalve aan het juiste antwoord."],["Mike", "Lichaam aanwezig, geest al lang op weg naar huis. We hadden net zo goed een kartonnen bord kunnen neerzetten."]];
 const AUTO=[["Kevin",0],["Kim",0],["Danny",0],["Britt",0],["Michiel",0],["Zoë",0],["Claudia",0],["Marly",0],["Mike",0],["Tess",0],["Truus",0]];
@@ -466,7 +469,7 @@ let vInit=false;
 function hush(){try{vInit&&speechSynthesis.cancel()}catch(e){}}
 function say(t,queue,delay){if(!vOn())return;const go=()=>{try{if(!vInit){vInit=true;pickV();speechSynthesis.onvoiceschanged=pickV}if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\s+/g," ").replace(/roast/gi,"roost").trim());u.lang="nl-NL";if(nlV)u.voice=nlV;u.rate=1.02;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}};delay?setTimeout(go,delay):go()}
 let introDone=-1,pendRS=false,itT=[];
-function introMaybe(){if(S.v!=="round"||S.intro===0||introDone===S.r)return;introDone=S.r;showIntro()}
+function introMaybe(){if(!$("mid").hidden||S.v!=="round"||S.intro===0||introDone===S.r)return;introDone=S.r;showIntro()}
 function showIntro(){const o=$("intro"),r=R[S.r];itT.forEach(clearTimeout);itT=[];o.innerHTML=`<div class="rbox"><div class="kick">Ronde ${S.r+1} van ${R.length}</div><div class="cdn" id="icd"></div><h2 class="title itl hide" id="itl">${esc(r.n)}</h2></div>`;o.hidden=false;
  const c=$("icd");let n=3;const step=()=>{if(o.hidden)return;if(n>0){c.textContent=n;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");tone(n===1?880:660,.2,.25,"triangle");n--;itT.push(setTimeout(step,calm?0:750))}else{c.style.display="none";const t=$("itl");t.classList.remove("hide");t.classList.add("boom");jingle();itT.push(setTimeout(introClose,calm?300:2600))}};itT.push(setTimeout(step,250))}
 function jingle(){[523,659,784,1047,1319].forEach((f,k)=>tone(f,.5,.16,"triangle",k*.09));setTimeout(()=>crash(),450)}
@@ -475,7 +478,7 @@ let wl=null;async function wake(){try{if("wakeLock" in navigator&&(!wl||wl.relea
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake()});
 let midT=0,midTo=0,midDone=false,midLast=-1;
 function nextMid(){const d=new Date();if(d.getHours()<1&&d.getDate()===1&&d.getMonth()===0)return new Date(d.getFullYear(),0,1,0,0,0);const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,0);return t}
-function midOpen(){const o=$("mid");stopT();rsClose();midTo=+nextMid();midDone=false;midLast=-1;const yr=new Date(midTo).getFullYear();
+function midOpen(){const o=$("mid");stopT();rsClose();introClose();midTo=+nextMid();midDone=false;midLast=-1;const yr=new Date(midTo).getFullYear();
  o.innerHTML=`<div class="rbox"><div class="kick" id="mk">Aftellen naar ${yr}</div><div class="cdn" id="mc"></div><p class="rl" id="ms"></p><p class="hint">Tik om terug te gaan naar de quiz</p></div>`;o.hidden=false;clearInterval(midT);midT=setInterval(midTick,200);midTick()}
 function midTick(){const rem=midTo-Date.now(),c=$("mc"),m=$("ms");if(!c)return;
  if(rem<=0){if(midDone)return;midDone=true;const yr=new Date(midTo).getFullYear();$("mk").textContent="Gelukkig nieuwjaar!";c.outerHTML=`<div class="yr">${yr}</div>`;m.textContent="Proost! Dikke knuffel voor iedereen. Ook voor de verliezers.";crash&&crash();$("mid").classList.add("party");cv.style.zIndex=25;fwStart(3);confetti(260);setTimeout(()=>confetti(200),1500);return}
@@ -515,7 +518,7 @@ function finReveal(){if(!S.t.some((t,i)=>num(S.fin.g[i])!==null)){const g=$("g0"
  rv.forEach(clearTimeout);rv=[];rv.push(setTimeout(()=>{S.fin.done=1;crash();fwBurst();confetti(160);draw()},calm?0:2300))}
 function grand(one){rv.forEach(clearTimeout);rv=[];const cdn=$("cdn");let n=3;
  const step=()=>{if(!$("cdn"))return;if(n>0){cdn.textContent=n;cdn.classList.remove("pop");void cdn.offsetWidth;cdn.classList.add("pop");tone(n===1?880:660,.25,.25,"triangle");n--;rv.push(setTimeout(step,calm?0:1000))}
-  else{drum(calm?0:1.6);rv.push(setTimeout(()=>{if(!$("win"))return;$("cd").classList.add("hide");$("cd").style.display="none";const w=$("win");w.classList.remove("hide");w.classList.add("boom");crash();confetti(320);fwStart(2);
+  else{drum(calm?0:1.6);rv.push(setTimeout(()=>{if(!$("win"))return;$("cd").classList.add("hide");$("cd").style.display="none";const w=$("win");w.style.display="";w.classList.remove("hide");fit();w.classList.add("boom");crash();confetti(320);fwStart(2);
    [...document.querySelectorAll("#ro p")].forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");if(k===1&&one)sad()},calm?0:1600+k*1700)))},calm?0:1700))}};
  step()}
 let roastSnd=-1;
