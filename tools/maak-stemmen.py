@@ -66,7 +66,7 @@ async def main():
         todo.append((uitspraak(f"De roast van {naam}. {tekst}"), f))
     m = re.search(r"const KRETEN=(\{.*?\});", html, re.S)
     for groep in (json.loads(m.group(1)).values() if m else []):
-        for t in groep:  # Haagse kreten bij het shotjesmoment, fonetisch geschreven
+        for t in groep:  # kreten bij het shotjesmoment
             f = "k-" + code("kreet", t) + ".mp3"
             nodig.add(f)
             todo.append((t, f))
