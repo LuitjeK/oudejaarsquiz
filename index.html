@@ -468,20 +468,31 @@ let rq=[];function fillRq(){rq=PEOPLE.map((p,i)=>i).sort(()=>Math.random()-.5)}
 let rc={};function nextRoast(skip){if(!rq.length)fillRq();S.rq=rq;S.rc=rc;const all=rq.map((x,k)=>k),ks=all.filter(k=>!(skip||[]).includes(PEOPLE[rq[k]][0])),pool=ks.length?ks:all,cnt=k=>rc[PEOPLE[rq[k]][0]]||0;let best=pool[0];for(const k of pool)if(cnt(k)<cnt(best))best=k;const p=PEOPLE[rq.splice(best,1)[0]];rc[p[0]]=(rc[p[0]]||0)+1;snap();return p}
 const RS_SEC=10,RS_N=new Set(PEOPLE.map(p=>p[0])).size;let rsT=0,rsI=0,rsN=0,rsMax=0,rsEnd=0,rsWho=[];
 function roastShow(n){const o=$("rov");stopT();o.dataset.show=1;rsN=0;rsMax=n||0;rsWho=[];clearInterval(rsI);rsStep()}
-function rsTick(){const f=$("rsf"),t=$("rst");if(!f||!t)return;const rem=Math.max(0,rsEnd-Date.now()),s=Math.ceil(rem/1000);f.style.width=(rem/(RS_SEC*1000)*100)+"%";t.textContent=s}
+function rsTick(){const f=$("rsf"),t=$("rst");if(!f||!t)return;const rem=Math.max(0,rsEnd-Date.now()),s=Math.ceil(rem/1000);f.style.width=(rem/Math.max(1,rsEnd-rsStart)*100)+"%";t.textContent=s}
 function rsStep(){clearTimeout(rsT);if(rsMax&&rsN>=rsMax){rsClose();return}const [n,l]=nextRoast(rsWho),o=$("rov");rsWho.push(n);rsN++;
  o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><div class="kick">${rsMax?`Roast ${rsN} van ${rsMax} · schenk de shotjes maar in`:"Roastshow"} · de roast van</div><h2 class="title rn">${esc(n)}</h2><p class="rl">${esc(l)}</p><div class="rsbar"><i id="rsf"></i></div><div class="rst" id="rst"></div><button class="ghost" id="rsx">${rsMax?"Overslaan":"Stop de roastshow"}</button></div>`;
  o.hidden=false;o.classList.remove("boom");void o.offsetWidth;o.classList.add("boom");drum(calm?0:.4);
- rsEnd=Date.now()+RS_SEC*1000;clearInterval(rsI);rsI=setInterval(rsTick,250);rsTick();
- say("De roast van "+n+". "+l);rsT=setTimeout(rsNext,RS_SEC*1000)}
+ rsStart=Date.now();rsEnd=rsStart+RS_SEC*1000;clearInterval(rsI);rsI=setInterval(rsTick,250);rsTick();
+ playStem(stemCode(n,l)+".mp3","De roast van "+n+". "+l,1);rsT=setTimeout(rsNext,RS_SEC*1000)}
 function rsClose(){clearTimeout(rsT);clearInterval(rsI);const o=$("rov"),was=!!o.dataset.show;delete o.dataset.show;o.hidden=true;hush();if(was&&S.v==="final"&&!S.fin.done)draw();if(was&&S.v==="round")introMaybe()}
-function rsNext(){if(vOn()&&sayBusy&&Date.now()-rsEnd<6000){rsT=setTimeout(rsNext,400);return}if(sayBusy)hush();rsStep()}
+function rsNext(){if((saBusy||(vOn()&&sayBusy))&&Date.now()-rsEnd<6000){rsT=setTimeout(rsNext,400);return}hush();rsStep()}
 const TV=/Tizen|SMART-TV|SmartTV|Web0S|webOS|HbbTV/i.test(navigator.userAgent);
-const voiceOn=()=>S.voice===1||(S.voice!==0&&!TV);
-const vOn=()=>voiceOn()&&"speechSynthesis" in window;let sayBusy=false;
+const voiceOn=()=>S.voice!==0;
+const vOn=()=>voiceOn()&&!TV&&"speechSynthesis" in window;let sayBusy=false;
 let nlV=null;function pickV(){try{const v=speechSynthesis.getVoices();nlV=v.find(x=>/^nl[-_]NL/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}catch(e){}}
 let vInit=false;
-function hush(){sayBusy=false;try{vInit&&speechSynthesis.cancel()}catch(e){}}
+function hush(){sayBusy=false;saBusy=false;try{SA&&SA.pause()}catch(e){}try{vInit&&speechSynthesis.cancel()}catch(e){}}
+// Ingesproken roasts: mp3's in de map stem/, gemaakt met tools/maak-stemmen.py (werkt ook op smart-tv's zonder spraak).
+const STEM_ABS="https://luitjek.github.io/oudejaarsquiz/stem/",STEM=/claude|anthropic/i.test(location.hostname)?STEM_ABS:"stem/";
+let SA=null,saBusy=false,rsStart=0;
+function stemCode(n,l){let h=0x811c9dc5;const s=n+"|"+l;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return("0000000"+h.toString(16)).slice(-8)}
+function sA(){if(!SA){SA=new Audio();SA.preload="auto";SA.addEventListener("ended",()=>{saBusy=false})}return SA}
+function playStem(f,fb,rs){if(!voiceOn())return;hush();const a=sA();let alt=STEM===STEM_ABS;
+ const fail=()=>{if(!alt){alt=true;a.src=STEM_ABS+f;a.play().catch(fail);return}saBusy=false;if(fb)say(fb)};
+ a.onerror=fail;a.onloadedmetadata=()=>{if(!rs||!saBusy||!isFinite(a.duration))return;const need=Date.now()+(a.duration-a.currentTime)*1000+1500;if(need>rsEnd){rsEnd=need;clearTimeout(rsT);rsT=setTimeout(rsNext,rsEnd-Date.now())}};
+ a.muted=false;a.src=STEM+f;saBusy=true;const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==="NotAllowedError"){saBusy=false;if(fb)say(fb)}else fail()})}
+function stemUnlock(){if(SA&&SA.dataset.ok)return;const a=sA();a.dataset.ok=1;if(saBusy)return;a.muted=true;a.src=STEM+"stil.mp3";const p=a.play();if(p&&p.catch)p.catch(()=>{});}
+addEventListener("pointerdown",stemUnlock,true);addEventListener("keydown",stemUnlock,true);
 function say(t,queue,delay){if(!vOn())return;const go=()=>{try{if(!vInit){vInit=true;pickV();speechSynthesis.onvoiceschanged=pickV}if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\s+/g," ").replace(/roast/gi,"roost").trim());u.lang="nl-NL";if(nlV)u.voice=nlV;u.rate=1.02;u.pitch=.9;u.onend=u.onerror=()=>{sayBusy=false};sayBusy=true;speechSynthesis.speak(u)}catch(e){sayBusy=false}};delay?setTimeout(go,delay):go()}
 let introDone=-1,pendRS=false,itT=[];
 function introMaybe(){if(!$("mid").hidden||S.v!=="round"||S.intro===0||introDone===S.r)return;introDone=S.r;showIntro()}
@@ -501,7 +512,7 @@ function midTick(){const rem=midTo-Date.now(),c=$("mc"),m=$("ms");if(!c)return;
  else{c.classList.remove("long");if(sec!==midLast){midLast=sec;c.textContent=sec;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");m.textContent=sec>10?"Glazen vullen, iedereen erbij!":"Hardop meetellen!";if(sec<=10)tone(sec<=3?1200:880,.18,.3,"square")}}}
 function midClose(){$("mid").hidden=true;$("mid").classList.remove("party");cv.style.zIndex="";clearInterval(midT);midT=0;if(midDone)setTimeout(()=>{if(S.v!=="end")fwStop()},6000);draw()}
 setInterval(()=>{const d=new Date();if(d.getMonth()===11&&d.getDate()===31&&d.getHours()===23&&d.getMinutes()===59&&!window.__midA&&$("mid").hidden&&!midT){window.__midA=1;midOpen()}},1000);
-function roastMe(){clearTimeout(rsT);const [n,l]=nextRoast(),o=$("rov");delete o.dataset.show;o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><div class="kick">De roast van</div><h2 class="title rn">${esc(n)}</h2><p class="rl">${esc(l)}</p><p class="hint">Tik om verder te gaan</p></div>`;o.hidden=false;o.classList.remove("boom");void o.offsetWidth;o.classList.add("boom");drum(calm?0:.6);setTimeout(sad,700)}
+let rmK=0;function roastMe(){clearTimeout(rsT);const [n,l]=nextRoast(),o=$("rov");delete o.dataset.show;o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><div class="kick">De roast van</div><h2 class="title rn">${esc(n)}</h2><p class="rl">${esc(l)}</p><p class="hint">Tik om verder te gaan</p></div>`;o.hidden=false;o.classList.remove("boom");void o.offsetWidth;o.classList.add("boom");drum(calm?0:.6);setTimeout(sad,700);const k=++rmK;setTimeout(()=>{if(k===rmK&&!o.hidden&&!o.dataset.show)playStem(stemCode(n,l)+".mp3","De roast van "+n+". "+l)},900)}
 function burnLine(i){if(!S.wb)S.wb={};if(S.wn==null)S.wn=0;if(S.wo==null)S.wo=Math.random()*WRONG.length|0;const k=S.r+"-"+S.q+"-"+i;if(!S.wp||S.wp.length!==WRONG.length)S.wp=WRONG.map((_,x)=>x).sort(()=>Math.random()-.5);if(S.wb[k]==null)S.wb[k]=S.wp[(S.wo+S.wn++)%WRONG.length];return WRONG[S.wb[k]]}
 const pick=(a,k)=>a[((k*7919)>>>0)%a.length];
 const fill=(t,o)=>t.replace(/\{(\w)\}/g,(m,c)=>o[c]).replace(/(<span[^>]*>)[Dd]e ([^<]*<\/span>),/g,"$1$2,").replace(/^(<span[^>]*>)?de /,(m,x)=>(x||"")+"De ");
@@ -582,7 +593,7 @@ document.addEventListener("click",e=>{
  else if(b.id==="roastb")roastMe();
  else if(b.id==="rsb"){if(!rq.length&&!Object.keys(rc).length)fillRq();if(rq.length)roastShow(rq.length);else{const o=$("rov");delete o.dataset.show;o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><h2 class="title rn">Alles is al vertoond!</h2><p class="hint">Tik om terug te gaan</p></div>`;o.hidden=false}}
  else if(b.id==="rsh"){S.rshow=S.rshow===0?1:0;draw()}
- else if(b.id==="vch"){S.voice=voiceOn()?0:1;if(S.voice)say("De voorleesstem staat aan. Proost!");else hush();draw()}
+ else if(b.id==="vch"){S.voice=voiceOn()?0:1;if(S.voice)playStem("aan.mp3","De voorleesstem staat aan. Proost!");else hush();draw()}
  else if(b.id==="ith"){S.intro=S.intro===0?1:0;draw()}
  else if(b.id==="burnb"){S.burn=1;draw();if(S.t.some((t,i)=>!(S.ok[S.r+"-"+S.q]||[]).includes(i)))sad()}
  else if(b.id==="rt")runT(S.v==="final"?S.secs*2:0);
