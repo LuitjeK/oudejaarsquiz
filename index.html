@@ -59,6 +59,7 @@ canvas#fw{z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-eve
 .sh{font-family:Fredoka;font-size:51px;color:#ff6fae}.sw{margin:0;font-weight:800;font-size:32px}.sy{margin:2px 0 0;color:var(--dim)}.kid{margin:4px 0 0;font-size:24px;color:var(--dim)}
 .badge.sv{background:#ff6fae;color:#2a0616;margin-left:6px}
 .sdrink{margin:12px auto 0;max-width:1300px;background:#2a0616;border:2px solid #ff6fae;border-radius:14px;padding:8px 14px;font-weight:800;font-size:32px}
+.glasses{display:flex;justify-content:center;gap:18px;font-size:110px;margin-top:6px}.glasses span{display:inline-block;animation:tilt 1.2s ease-in-out infinite}
 .glass.big{font-size:120px;animation:tilt 1.2s ease-in-out infinite;margin-top:6px}
 .title.shoot{color:#ff6fae;font-size:110px}
 .sw2{font-family:Fredoka;font-size:60px;font-weight:700;margin:10px 0 0}
@@ -85,6 +86,7 @@ canvas#fw{z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-eve
 .nav{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .go{background:var(--spark);color:#1a1300;font-size:30px;padding:14px 40px}
 .ghost{background:#24304a;color:var(--ink);font-size:26px}
+.setp.big{max-width:1400px}.setp.big .lbl{font-size:34px;color:var(--ink)}.setp.big button{font-size:32px;min-height:68px}.setp.big .hint{font-size:28px}
 .setp{margin:22px auto 0;padding:14px 22px 20px;border:1px solid rgba(255,255,255,.15);border-radius:18px;background:rgba(255,255,255,.04);max-width:1100px}.setp .lbl{margin-top:14px}.rounds{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
 .rounds span{background:var(--card);border-radius:99px;padding:6px 18px;font-weight:700;font-size:26px}
 .prog{color:var(--dim);font-weight:700;font-size:28px}
@@ -241,7 +243,7 @@ const R=[
 {n:"Familieronde",i:"Hoe goed ken jij deze familie eigenlijk?",qs:[
 {"m":7,"q":"In welk jaar kwam dit nummer uit? Alleen het precieze jaar telt. Kim en Claudia mogen NIET antwoorden. En niet gillen.","a":"1999 (Backstreet Boys – I Want It That Way)","k":1,"f":"Kim en Claudia kennen elk woord. En elk dansje. Het Backstreet Boys-album Millennium kwam dat jaar ook uit."},
 {"q":"Hoe vaak drukt Britt gemiddeld op snooze voordat ze opstaat?","a":"6 keer","k":1,"o":["6 keer","8 keer","10 keer","15 keer"],"c":0,"f":"Haar wekker heeft inmiddels een burn-out."},
-{"q":"Michiel heeft gewoon een rijbewijs. Hoe gaat hij toch overal naartoe?","a":"Met het OV","o":["Met de auto","Met het OV","Op de fiets","Kim rijdt hem"],"c":1,"f":"Rijbewijs: check. Auto: nee, dank je. De conducteur kent hem inmiddels bij naam."},
+{"q":"Michiel heeft gewoon een rijbewijs. Hoe gaat hij toch overal naartoe?","a":"Met het OV (D, Kim rijdt hem, is ook goed)","o":["Met de auto","Met het OV","Op de fiets","Kim rijdt hem"],"c":1,"f":"Rijbewijs: check. Zelf rijden: nee, dank je. Het is de trein of Kim achter het stuur. De conducteur kent hem inmiddels bij naam."},
 {"q":"Tegen welk deel van het huis is Kim weleens opgelopen?","a":"De glazen schuifpui","o":["De glazen schuifpui","De kerstboom","De kapstok","De koelkast"],"c":0,"f":"De schuifpui heeft het overleefd. Kim gelukkig ook."},
 {"q":"Zonder wat kan Marly niet slapen?","a":"Haar kroel","o":["Haar tablet","Haar kroel","Een nachtlampje","Truus de cavia"],"c":1,"f":"De kroel is heilig. Wie hem in de was stopt, heeft een groot probleem."},
 {"q":"Hoe vaak per week gaat Zoë straks turnen?","a":"6 keer!","k":1,"o":["2 keer","4 keer","6 keer","7 keer"],"c":2,"f":"Ze traint dus meer dan de rest van deze tafel bij elkaar."},
@@ -304,7 +306,7 @@ function beep(){tone(523,.25,.3,"triangle");tone(392,.3,.3,"triangle",.22);tone(
 let tT=30;function paintT(){const el=$("tm");if(!el)return;const f=left/tT;
  el.querySelector("circle.f").style.strokeDashoffset=String(283*(1-f));
  el.querySelector("text").textContent=left>0?left:"Tijd!";el.classList.toggle("low",left<=5);el.classList.toggle("shake",left>0&&left<=3)}
-function runT(T){stopT();tT=T||S.secs;left=tT;paintT();tmr=setInterval(()=>{left--;paintT();if(left>0&&left<=5)clock(left);if(left<=0){stopT();beep();const n=$("next");n&&n.classList.add("pulse")}},1000)}
+function runT(T){stopT();tT=T||S.secs;left=tT;paintT();tmr=setInterval(()=>{left--;paintT();if(left>0&&left<=5)clock(left);if(left<=0){stopT();beep();const n=$("next");n&&n.classList.add("pulse");if(S.v==="q"){const k=S.r+"-"+S.q;setTimeout(()=>{if(S.v==="q"&&S.r+"-"+S.q===k&&!tmr&&left<=0&&$("rov").hidden&&$("mid").hidden)next()},1500)}}},1000)}
 function bar(){
  const h=$("hdr");
  if(!playing()&&S.v!=="end"){h.innerHTML="";return}
@@ -317,6 +319,15 @@ function draw(){
  stopT();bar();fwStop();
  const r=R[S.r],qs=qsOf(S.r);
  if(S.v==="start"){
+  if(S.set){stage.innerHTML=`<div class="kick">Voor de quizmaster</div><h2 class="title st">⚙️ Instellingen</h2><div class="setp big"><div class="lbl">Bedenktijd per vraag</div>
+  <div class="nav" style="margin-top:6px"><span class="seg" role="group" aria-label="Bedenktijd">${[15,30].map(s=>`<button class="${S.secs===s?"on":""}" data-s="${s}">${s} sec</button>`).join("")}</span></div>
+  <div class="lbl">Onderdelen</div>
+  <div class="nav" style="margin-top:6px"><button class="ghost" id="shot" aria-pressed="${!!S.shots}">🥃 Shotjes: ${S.shots?"aan":"uit"}</button>
+  <button class="ghost" id="rsh" aria-pressed="${S.rshow!==0}">🔥 Roastshow: ${S.rshow!==0?"aan":"uit"}</button>
+  <button class="ghost" id="vch" aria-pressed="${voiceOn()}">🗣️ Voorleesstem: ${voiceOn()?"aan":"uit"}</button>
+  <button class="ghost" id="ith" aria-pressed="${S.intro!==0}">🎬 Tv-opening: ${S.intro!==0?"aan":"uit"}</button></div>
+  <div class="lbl">Direct naar ronde</div>
+  <div class="rounds" style="margin-top:6px">${R.map((r,i)=>`<button data-r="${i}">${i+1}. ${esc(r.n)}</button>`).join("")}</div><p class="hint" style="margin-top:14px">Toetsenbord: pijl rechts of spatie = verder · pijl links = terug · 1 t/m 4 = team fout of goed bij de antwoorden</p></div><div class="nav"><button class="go" id="set">Klaar</button></div>`;fwStart(.3)}else{
   stage.innerHTML=`${HERO}<div class="kick">Families De Vos &amp; Prins · oudejaarsavond</div>
   <h1 class="title">De grote <span class="a">oudejaars</span><span class="b">quiz</span></h1>
   <p class="sub">Acht rondes vol vossen, prinsen, oliebollen en vuurwerk, plus een finale waarin alles kan kantelen. Voor jong en oud.</p>
@@ -324,17 +335,8 @@ function draw(){
   <div class="setup">${S.t.map((t,i)=>`<input id="tn${i}" style="--c:${COLS[i]}" value="${esc(t.n)}" aria-label="Naam team ${i+1}">`).join("")}</div>
   <div class="nav" style="margin-top:14px">${S.t.length>2?`<button class="ghost" id="less">− team</button>`:""}${S.t.length<4?`<button class="ghost" id="more">+ team</button>`:""}</div>
   <div class="nav">${S.at?`<button class="go" id="resume">Verder met ronde ${S.at.r+1}</button><button class="ghost" id="again">Nieuwe quiz (stand op 0)</button>`:`<button class="go" id="next">Start de quiz</button>`}<button class="ghost" id="fs">Volledig scherm</button><button class="ghost" id="set" aria-expanded="${!!S.set}">⚙️ Instellingen</button></div>
-  ${S.set?`<div class="setp"><div class="lbl">Bedenktijd per vraag</div>
-  <div class="nav" style="margin-top:6px"><span class="seg" role="group" aria-label="Bedenktijd">${[15,30].map(s=>`<button class="${S.secs===s?"on":""}" data-s="${s}">${s} sec</button>`).join("")}</span></div>
-  <div class="lbl">Onderdelen</div>
-  <div class="nav" style="margin-top:6px"><button class="ghost" id="shot" aria-pressed="${!!S.shots}">🥃 Shotjes: ${S.shots?"aan":"uit"}</button>
-  <button class="ghost" id="rsh" aria-pressed="${S.rshow!==0}">🔥 Roastshow: ${S.rshow!==0?"aan":"uit"}</button>
-  <button class="ghost" id="vch" aria-pressed="${S.voice!==0}">🗣️ Voorleesstem: ${S.voice!==0?"aan":"uit"}</button>
-  <button class="ghost" id="ith" aria-pressed="${S.intro!==0}">🎬 Tv-opening: ${S.intro!==0?"aan":"uit"}</button></div>
-  <div class="lbl">Direct naar ronde</div>
-  <div class="rounds" style="margin-top:6px">${R.map((r,i)=>`<button data-r="${i}">${i+1}. ${esc(r.n)}</button>`).join("")}</div><p class="hint" style="margin-top:14px">Toetsenbord: pijl rechts of spatie = verder · pijl links = terug · 1 t/m 4 = team fout of goed bij de antwoorden</p></div>`:""}
   <p class="hint">Zo werkt het: elk team schrijft de antwoorden op. Na elke ronde komen de antwoorden in beeld en tikt de quizmaster per antwoord aan welke teams het fout hadden. Die krijgen geen punt, maar wel een roast.</p>`;
-  fwStart(.6);
+  fwStart(.6);}
  }else if(S.v==="round"){
   if(!pendRS)setTimeout(introMaybe,0);
   stage.innerHTML=`<div class="kick">Ronde ${S.r+1} van ${R.length}</div><h2 class="title">${esc(r.n)}</h2><p class="sub">${esc(r.i)}</p>
@@ -347,9 +349,9 @@ function draw(){
   stage.innerHTML=`<div class="prog">${esc(r.n)} · vraag ${S.q+1} van ${qs.length}</div>
   ${x.m?`<div class="badge mu">🎵 Muziekvraag</div><div class="cue">Quizmaster: zet <b>nummer ${x.m}</b> van de Spotify-playlist aan</div>`:""}
   ${x.e?`<div class="emoji" aria-hidden="true">${x.e}</div>`:""}
-  <h2 class="q${x.o?" sm":""}">${esc(x.q)}</h2>
+  <h2 class="q sm">${esc(x.q)}</h2>
   ${x.o?`<div class="opts">${x.o.map((o,j)=>`<div class="op"><b>${"ABCD"[j]}</b>${esc(o)}</div>`).join("")}</div>`:""}
-  <svg id="tm" class="tm${x.o?" tmo":""}" viewBox="0 0 100 100" aria-label="Timer"><circle cx="50" cy="50" r="45"/><circle class="f" cx="50" cy="50" r="45"/><text x="50" y="58">${S.secs}</text></svg>
+  <svg id="tm" class="tm tmo" viewBox="0 0 100 100" aria-label="Timer"><circle cx="50" cy="50" r="45"/><circle class="f" cx="50" cy="50" r="45"/><text x="50" y="58">${S.secs}</text></svg>
   <div class="nav"><button class="ghost" id="prev">Terug</button>${x.m?`<button class="go mus" id="st">▶ Muziek speelt: start timer</button>`:""}<button class="ghost" id="rt"${x.m?' hidden':''}>Timer opnieuw</button>${x.m?'<button class="ghost" id="plus">+15 sec</button>':''}<button class="${x.m?"ghost":"go"}" id="next">${S.q+1<qs.length?"Volgende vraag":"Naar de antwoorden"}</button></div>`;
   if(x.m){left=S.secs;tT=S.secs;paintT()}else runT();
  }else if(S.v==="ans"){
@@ -383,8 +385,8 @@ function draw(){
   const who=lo===hi?"Iedereen!":cap(ls.map(x=>nm(x.i)).join(" en "));
   const given=Object.entries(S.sj).filter(([k,v])=>v.r===S.r);
   stage.innerHTML=`<div class="kick">Na ronde ${S.r+1}: ${esc(r.n)}</div>
-  <div class="glass big" aria-hidden="true">🥃</div>
-  <h2 class="title shoot">SHOTJESMOMENT!</h2>
+  <div class="glasses" aria-hidden="true">${["🥃","🍻","🥃","🥂","🥃"].map((g,k)=>`<span style="animation-delay:${k*.15}s">${g}</span>`).join("")}</div>
+  <h2 class="title shoot">${lo===hi?"PROOST!":"STRAFSHOT!"}</h2>
   <p class="sw2">${who}</p>
   <p class="sub">${lo===hi?"Deze ronde gelijk gespeeld, dus iedereen proost mee.":`Scoorden deze ronde het minst (${lo} ${lo===1?"punt":"punten"}). Hup, achterover!`}</p>
   ${lo===hi?"":`<p class="rl2">${fill(pick(DRINK,S.r*7+2),{V:ls.map(x=>nm(x.i)).join(" en ")})}</p>`}
@@ -473,12 +475,14 @@ function rsStep(){clearTimeout(rsT);if(rsMax&&rsN>=rsMax){rsClose();return}const
  rsEnd=Date.now()+RS_SEC*1000;clearInterval(rsI);rsI=setInterval(rsTick,250);rsTick();
  say("De roast van "+n+". "+l);rsT=setTimeout(rsNext,RS_SEC*1000)}
 function rsClose(){clearTimeout(rsT);clearInterval(rsI);const o=$("rov"),was=!!o.dataset.show;delete o.dataset.show;o.hidden=true;hush();if(was&&S.v==="final"&&!S.fin.done)draw();if(was&&S.v==="round")introMaybe()}
-function rsNext(){if(vOn()&&speechSynthesis.speaking){rsT=setTimeout(rsNext,400);return}rsStep()}
-const vOn=()=>S.voice!==0&&"speechSynthesis" in window;
+function rsNext(){if(vOn()&&sayBusy&&Date.now()-rsEnd<6000){rsT=setTimeout(rsNext,400);return}if(sayBusy)hush();rsStep()}
+const TV=/Tizen|SMART-TV|SmartTV|Web0S|webOS|HbbTV/i.test(navigator.userAgent);
+const voiceOn=()=>S.voice===1||(S.voice!==0&&!TV);
+const vOn=()=>voiceOn()&&"speechSynthesis" in window;let sayBusy=false;
 let nlV=null;function pickV(){try{const v=speechSynthesis.getVoices();nlV=v.find(x=>/^nl[-_]NL/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}catch(e){}}
 let vInit=false;
-function hush(){try{vInit&&speechSynthesis.cancel()}catch(e){}}
-function say(t,queue,delay){if(!vOn())return;const go=()=>{try{if(!vInit){vInit=true;pickV();speechSynthesis.onvoiceschanged=pickV}if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\s+/g," ").replace(/roast/gi,"roost").trim());u.lang="nl-NL";if(nlV)u.voice=nlV;u.rate=1.02;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}};delay?setTimeout(go,delay):go()}
+function hush(){sayBusy=false;try{vInit&&speechSynthesis.cancel()}catch(e){}}
+function say(t,queue,delay){if(!vOn())return;const go=()=>{try{if(!vInit){vInit=true;pickV();speechSynthesis.onvoiceschanged=pickV}if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\s+/g," ").replace(/roast/gi,"roost").trim());u.lang="nl-NL";if(nlV)u.voice=nlV;u.rate=1.02;u.pitch=.9;u.onend=u.onerror=()=>{sayBusy=false};sayBusy=true;speechSynthesis.speak(u)}catch(e){sayBusy=false}};delay?setTimeout(go,delay):go()}
 let introDone=-1,pendRS=false,itT=[];
 function introMaybe(){if(!$("mid").hidden||S.v!=="round"||S.intro===0||introDone===S.r)return;introDone=S.r;showIntro()}
 function showIntro(){const o=$("intro"),r=R[S.r];itT.forEach(clearTimeout);itT=[];o.innerHTML=`<div class="rbox"><div class="kick">Ronde ${S.r+1} van ${R.length}</div><div class="cdn" id="icd"></div><h2 class="title itl hide" id="itl">${esc(r.n)}</h2></div>`;o.hidden=false;
@@ -534,7 +538,9 @@ function grand(one){rv.forEach(clearTimeout);rv=[];const cdn=$("cdn");let n=3;
  step()}
 let roastSnd=-1;
 function scaleApp(){const a=$("app");if(!a)return;const vw=innerWidth,vh=innerHeight;let W,H;if(vw/vh>=1600/900){H=900;W=Math.round(900*vw/vh)}else{W=1600;H=Math.round(1600*vh/vw)}const k=vw/W;a.style.width=W+"px";a.style.height=H+"px";a.style.transform=`translate(-50%,-50%) scale(${k})`}
-function fit(){scaleApp();const st=$("stage"),m=st&&st.parentElement;if(!m)return;const H=m.clientHeight-96,W=m.clientWidth-24;let best=null;for(const k of [1.7,1.55,1.4,1.28,1.16,1.06,1]){st.style.width=(W/k)+"px";st.style.transform="translate(-50%,-50%)";const h=st.scrollHeight;if(h*k<=H){best=k;break}}if(best===null){st.style.width=W+"px";const h=st.scrollHeight;best=Math.min(1,H/h)}st.style.transform=`translate(-50%,-50%) scale(${best})`}
+function fit(){scaleApp();const st=$("stage"),m=st&&st.parentElement;if(!m)return;const H=m.clientHeight-96,W=m.clientWidth-24;let best=null;
+ if(S.v==="q"||S.v==="ans"){const k0=1.06,H2=m.clientHeight-130;st.style.top="24px";st.style.transformOrigin="top center";st.style.width=(W/k0)+"px";st.style.transform="translate(-50%,0)";const k=Math.min(k0,H2/st.scrollHeight);st.style.width=(W/k)+"px";st.style.transform=`translate(-50%,0) scale(${k})`;return}
+ st.style.top="";st.style.transformOrigin="";for(const k of [1.7,1.55,1.4,1.28,1.16,1.06,1]){st.style.width=(W/k)+"px";st.style.transform="translate(-50%,-50%)";const h=st.scrollHeight;if(h*k<=H){best=k;break}}if(best===null){st.style.width=W+"px";const h=st.scrollHeight;best=Math.min(1,H/h)}st.style.transform=`translate(-50%,-50%) scale(${best})`}
 function next(){
  const n=qsOf(S.r).length;
  if(S.v==="start"){S.at=null;S.v="round";S.r=0;S.t0=Date.now()}
@@ -576,7 +582,7 @@ document.addEventListener("click",e=>{
  else if(b.id==="roastb")roastMe();
  else if(b.id==="rsb"){if(!rq.length&&!Object.keys(rc).length)fillRq();if(rq.length)roastShow(rq.length);else{const o=$("rov");delete o.dataset.show;o.innerHTML=`<div class="rbox"><div class="fl">🔥</div><h2 class="title rn">Alles is al vertoond!</h2><p class="hint">Tik om terug te gaan</p></div>`;o.hidden=false}}
  else if(b.id==="rsh"){S.rshow=S.rshow===0?1:0;draw()}
- else if(b.id==="vch"){S.voice=S.voice===0?1:0;if(S.voice)say("De voorleesstem staat aan. Proost!");else hush();draw()}
+ else if(b.id==="vch"){S.voice=voiceOn()?0:1;if(S.voice)say("De voorleesstem staat aan. Proost!");else hush();draw()}
  else if(b.id==="ith"){S.intro=S.intro===0?1:0;draw()}
  else if(b.id==="burnb"){S.burn=1;draw();if(S.t.some((t,i)=>!(S.ok[S.r+"-"+S.q]||[]).includes(i)))sad()}
  else if(b.id==="rt")runT(S.v==="final"?S.secs*2:0);
