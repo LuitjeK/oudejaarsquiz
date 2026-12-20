@@ -326,7 +326,7 @@ function draw(){
   <div class="nav" style="margin-top:6px"><button class="ghost" id="shot" aria-pressed="${!!S.shots}">🥃 Shotjes: ${S.shots?"aan":"uit"}</button>
   <button class="ghost" id="rsh" aria-pressed="${S.rshow!==0}">🔥 Roastshow: ${S.rshow!==0?"aan":"uit"}</button>
   <button class="ghost" id="vch" aria-pressed="${voiceOn()}">🗣️ Voorleesstem: ${voiceOn()?"aan":"uit"}</button>
-  <button class="ghost" id="ith" aria-pressed="${S.intro!==0}">🎬 Tv-opening: ${S.intro!==0?"aan":"uit"}</button><button class="ghost" id="tun">🎺 Shotjesdeuntje: ${TUNES[S.tune||0]}</button></div>
+  <button class="ghost" id="ith" aria-pressed="${S.intro!==0}">🎬 Tv-opening: ${S.intro!==0?"aan":"uit"}</button></div>
   <div class="lbl">Direct naar ronde</div>
   <div class="rounds" style="margin-top:6px">${R.map((r,i)=>`<button data-r="${i}">${i+1}. ${esc(r.n)}</button>`).join("")}</div><p class="hint" style="margin-top:14px">Toetsenbord: pijl rechts of spatie = verder · pijl links = terug · 1 t/m 4 = team fout of goed bij de antwoorden</p></div><div class="nav"><button class="go" id="set">Klaar</button></div>`;fwStart(.3)}else{
   stage.innerHTML=`${HERO}<div class="kick">Families De Vos &amp; Prins · oudejaarsavond</div>
@@ -394,7 +394,8 @@ function draw(){
   ${given.map(([k,v])=>{const lost=lo!==hi&&ls.some(x=>x.i===+k);return lost?`<p class="extra fail">🃏 Shotjes-joker MISLUKT! ${cap(nm(+k))} verloren zelf de ronde en drinken nu <b>dubbel</b>. Eigen schuld.</p>`:`<p class="extra">🃏 Shotjes-joker van ${nm(+k)} geslaagd: ${nm(v.to)} krijgen een EXTRA shotje!</p>`}).join("")}
   <p class="kid">Kinderen nemen een ranja-shotje. Ook schoon aan de haak.</p>
   <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${S.r+1<R.length?"Volgende ronde":"Op naar de finale!"}</button></div>`;
-  shotTune();fwStart(.4);if(given.some(([k])=>lo!==hi&&ls.some(x=>x.i===+k)))setTimeout(sad,700);
+  clink();fwStart(.4);{const fail=given.some(([k])=>lo!==hi&&ls.some(x=>x.i===+k));if(fail)setTimeout(sad,700);
+   setTimeout(()=>{if(S.v!=="shot")return;kreet(fail?"dubbel":lo===hi?"gelijk":"verlies",S.r*5+1,!fail&&given.length?()=>{if(S.v==="shot")kreet("joker",S.r)}:null)},fail?1900:600)}
  }else if(S.v==="final"){
   const w=finW(),dn2=S.fin.done;
   stage.innerHTML=`<div class="kick">De finale · ${BONUS} bonuspunten</div><h2 class="title st">${dn2?"Het antwoord is…":"De finalevraag!"}</h2>
@@ -531,14 +532,9 @@ function shotCard(sc){const lo=Math.min(...sc.map(x=>x.add)),hi=Math.max(...sc.m
  const why=lo===hi?"Deze ronde gelijk gespeeld. Dus: iedereen proost mee!":`Scoorden deze ronde het minst (${lo} punten). Hup, achterover!`;
  return `<div class="shot hide" id="shotc"><div class="glass">🥃</div><div><b class="sh">SHOTJE!</b><p class="sw">${who}</p><p class="sy">${why}</p><p class="kid">Kinderen nemen een ranja-shotje. Ook schoon aan de haak.</p></div></div>`}
 function clink(){[2093,2637,3136].forEach((f,k)=>tone(f,.6,.12,"sine",k*.05))}
-/* shotjesdeuntjes, zelf gecomponeerd (geen bestaande muziek) */
-const TUNES=["Hoempa","Tromgeroffel","Glaasjes"];
-function hoempa(){if(!ac)return;const b=.2,N={c3:131,g2:98,f2:87,c4:262,e4:330,g4:392,f4:349,a4:440,c5:523,d5:587,e5:659,f5:698,g5:784,a5:880,c6:1047};
- const bass=["c3","g2","c3","g2","f2","c3","g2","g2"];bass.forEach((n,k)=>{tone(N[n],.18,.26,"triangle",k*2*b);tone(N[n]*2,.12,.06,"square",(k*2+1)*b);tone(N.e4*(k%4<2?1:1.06),.1,.04,"square",(k*2+1)*b)});
- const mel=[["g4",1],["c5",1],["e5",1],["c5",1],["d5",1],["f5",1],["e5",2],["a5",1],["g5",1],["f5",1],["d5",1],["e5",1],["d5",1],["c5",2]];let t=0;mel.forEach(([n,l])=>{tone(N[n],l*b*.95,.12,"sawtooth",t);tone(N[n]*2,l*b*.8,.04,"square",t);t+=l*b});
- [523,659,784,1047].forEach(f=>tone(f,1.1,.06,"sawtooth",t));crash(t)}
-function trom(){if(!ac)return;drum(1.5);const T=1.55;crash(T);[[392,0],[523,.12],[659,.24],[784,.36],[1047,.5]].forEach(([f,d])=>{tone(f,d===.5?1.2:.14,.14,"sawtooth",T+d);tone(f/2,d===.5?1.2:.14,.08,"square",T+d)})}
-function shotTune(){const k=S.tune||0;if(k===1)trom();else if(k===2)clink();else hoempa()}
+// Haagse kreten bij het shotjesmoment: alleen uitgesproken (mp3 in stem/, gemaakt met tools/maak-stemmen.py), niet in beeld.
+const KRETEN={"gelijk": ["Allemaal zuipuh!", "Glaasjes omhoog! Allemaal attuh!", "Niemand gewonnuh, iedereen gewonnuh. Zuipuh!", "Gezellug he? Iedereen eentje achterovah!", "Gelijkspel? Dan zuipt de hele bende!", "Hup, allemaal un slokkie. Lekkah!", "Proost mensuh! Op de familie, en op de levah!"], "verlies": ["Shottuh! Brandstof voor die ene hessusel!", "Wie 't nie weet, die zuipt. Hup, achterovah!", "Ajakkes, wat un prestasie. Shottuh, nah!", "Laatste geworruh? Nou, dan maah drinkuh!", "Dommah wordt het nie. Shottuh!", "Hup, in een keah weg! Nie zeikuh!", "Effe slikkuh, jonguh. Dat ken d'r nog wel beh.", "Verloruh? Geeft niks hoor. Zuipuh!"], "dubbel": ["Dubbel attuh! Gooi die handdoek maah in de ring!", "Twee keah zuipuh. Eigu schuld, dikke bult!", "Joker mislukt? Dan dubbel drinkuh, sukkels!", "Te slim af willuh zen, en nou dubbel zuipuh!"], "joker": ["Extra shottie voor jullie! Lekkah he?", "Daah ga je, un cadeautje van de buruh. Nog eentje!"]};
+function kreet(g,seed,then){const l=KRETEN[g],t=l[seed%l.length];playStem("k-"+stemCode("kreet",t)+".mp3",t);if(then&&SA&&voiceOn())SA.addEventListener("ended",then,{once:true})}
 function sad(){[392,370,349,330].forEach((f,k)=>tone(f,k<3?.38:.9,.18,"sawtooth",k*.4))}
 let rv=[];
 function reveal(sc,mx,lead){rv.forEach(clearTimeout);rv=[];const D=calm?0:1600;
@@ -608,7 +604,6 @@ document.addEventListener("click",e=>{
  else if(b.id==="rsh"){S.rshow=S.rshow===0?1:0;draw()}
  else if(b.id==="vch"){S.voice=voiceOn()?0:1;if(S.voice)playStem("aan.mp3","De voorleesstem staat aan. Proost!");else hush();draw()}
  else if(b.id==="ith"){S.intro=S.intro===0?1:0;draw()}
- else if(b.id==="tun"){S.tune=((S.tune||0)+1)%TUNES.length;audio();draw();shotTune()}
  else if(b.id==="burnb"){S.burn=1;draw();if(S.t.some((t,i)=>!(S.ok[S.r+"-"+S.q]||[]).includes(i)))sad()}
  else if(b.id==="rt")runT(S.v==="final"?S.secs*2:0);
  else if(b.id==="rev")finReveal();
