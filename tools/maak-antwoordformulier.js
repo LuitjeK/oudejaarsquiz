@@ -58,7 +58,7 @@ function round(r, k) {
 
 const head = `<header class="top">
   ${fireworks([[2, 4, 19, "#ff7a2f", 0], [86, 2, 17, "#2aa8e6", 0.3], [17, 44, 8, "#ff6fae", 0.2], [76, 40, 9, "#e0a800", 0.1]])}
-  <div class="logo">${fox}<div class="tt"><small>31 december 2026 · Vos &amp; Prins</small><h1>De grote oudejaarsquiz</h1><small class="sub">Antwoordformulier</small></div>${crown}</div>
+  <div class="logo">${fox}<div class="tt"><small>31 december 2026 · Vos &amp; Prins</small><h1>De grote <span>oudejaarsquiz</span></h1><small class="sub">Antwoordformulier</small></div>${crown}</div>
   <div class="team"><span>Teamnaam</span><span class="line"></span><span>Spelers</span><span class="line wide"></span></div>
 </header>`;
 
@@ -70,7 +70,16 @@ const finale = `<section class="fin">
   <div class="box tot"><h3>Totaal</h3><p>Door de quizmaster</p><div class="num"></div></div>
 </section>`;
 
-const page = (inner, foot) => `<div class="page">${inner}<footer>${foot}</footer></div>`;
+const frame = (() => {
+  const cols = ["#ff7a2f", "#2aa8e6", "#e0a800"], t = 1.2, o = 5, W = 210, H = 297, seg = 12;
+  let r = "";
+  const run = (len, f) => { for (let a = 0, k = 0; a < len; a += seg, k++) r += f(a, Math.min(seg, len - a), cols[k % 3]); };
+  run(W - 2 * o, (a, l, c) => `<rect x="${o + a}" y="${o}" width="${l}" height="${t}" fill="${c}"/><rect x="${o + a}" y="${H - o - t}" width="${l}" height="${t}" fill="${c}"/>`);
+  run(H - 2 * o, (a, l, c) => `<rect x="${o}" y="${o + a}" width="${t}" height="${l}" fill="${c}"/><rect x="${W - o - t}" y="${o + a}" width="${t}" height="${l}" fill="${c}"/>`);
+  return `<svg class="frame" viewBox="0 0 ${W} ${H}" aria-hidden="true">${r}</svg>`;
+})();
+
+const page = (inner, foot) => `<div class="page">${frame}${inner}<footer>${foot}</footer></div>`;
 
 const sheet =
   page(`${head}<div class="grid">${R.slice(0, 4).map(round).join("")}</div>${tips}`, "Blad 1 van 2 · draai om voor ronde 5 tot en met 8") +
@@ -91,7 +100,7 @@ body{font-family:Nunito,sans-serif;color:var(--ink);-webkit-print-color-adjust:e
 .bar button{font:700 15px Fredoka,sans-serif;padding:8px 18px;border-radius:99px;border:0;background:#ff7a2f;color:#fff;cursor:pointer}
 .bar input{width:56px;font:inherit;padding:4px}
 .page{width:210mm;height:297mm;margin:8mm auto;background:#fff;padding:11mm 12mm 9mm;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 12px #0002}
-.page::before{content:"";position:absolute;inset:5mm;border:1.2mm solid transparent;border-image:repeating-linear-gradient(90deg,#ff7a2f 0 12mm,#2aa8e6 12mm 24mm,#e0a800 24mm 36mm) 1;opacity:.85;pointer-events:none}
+.frame{position:absolute;left:0;top:0;width:210mm;height:297mm;pointer-events:none}
 h1,h2,h3,.badge,.nr,.tt small,.team span,.top2 span{font-family:Fredoka,sans-serif}
 .fw{position:absolute;pointer-events:none}
 .fws{position:relative;height:8mm}
@@ -101,7 +110,8 @@ h1,h2,h3,.badge,.nr,.tt small,.team span,.top2 span{font-family:Fredoka,sans-ser
 .tt{text-align:center}
 .tt small{display:block;font-weight:500;font-size:10.5pt;color:var(--dim);letter-spacing:.04em}
 .tt small.sub{color:#ff7a2f;font-weight:700;text-transform:uppercase;letter-spacing:.25em;font-size:9.5pt}
-h1{font-weight:700;font-size:27pt;line-height:1.05;letter-spacing:-.01em;background:linear-gradient(90deg,#e8601a,#2aa8e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-weight:700;font-size:27pt;line-height:1.05;letter-spacing:-.01em;color:#e8601a}
+h1 span{color:#2aa8e6}
 .team,.top2{position:relative;display:grid;grid-template-columns:auto 1fr auto 1.4fr;gap:3mm;align-items:end;margin-top:4mm;font-weight:500;font-size:12pt}
 .top2{grid-template-columns:auto 1fr 26mm;margin:1mm 4mm 3mm}
 .line{border-bottom:.35mm solid var(--ink);height:8mm}
