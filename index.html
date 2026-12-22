@@ -392,7 +392,7 @@ function draw(){
   <div class="glasses" aria-hidden="true">${["🥃","🍻","🥃","🥂","🥃"].map((g,k)=>`<span style="animation-delay:${k*.15}s">${g}</span>`).join("")}</div>
   <h2 class="title shoot">${lo===hi?"PROOST!":"STRAFSHOT!"}</h2>
   <p class="sw2">${who}</p>
-  <p class="sub">${lo===hi?"Deze ronde gelijk gespeeld, dus iedereen proost mee.":`Scoorden deze ronde het minst (${lo} ${lo===1?"punt":"punten"}). Hup, achterover!`}</p>
+  <p class="sub">${lo===hi?"Deze ronde gelijk gespeeld, dus iedereen proost mee.":`Scoorden deze ronde het minst${S.r+1<R.length?` (${lo} ${lo===1?"punt":"punten"})`:""}. Hup, achterover!`}</p>
   ${lo===hi?"":`<p class="rl2">${fill(pick(DRINK,S.r*7+2),{V:ls.map(x=>nm(x.i)).join(" en ")})}</p>`}
   ${given.map(([k,v])=>{const lost=lo!==hi&&ls.some(x=>x.i===+k);return lost?`<p class="extra fail">🃏 Shotjes-joker MISLUKT! ${cap(nm(+k))} verloren zelf de ronde en drinken nu <b>dubbel</b>. Eigen schuld.</p>`:`<p class="extra">🃏 Shotjes-joker van ${nm(+k)} geslaagd: ${nm(v.to)} krijgen een EXTRA shotje!</p>`}).join("")}
   <p class="kid">Kinderen nemen een ranja-shotje. Ook schoon aan de haak.</p>
