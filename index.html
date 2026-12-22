@@ -21,9 +21,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--spark);outline-
 <body>
 <style>
 header{display:flex;flex-wrap:nowrap;gap:12px 18px;justify-content:center;align-items:center;padding:10px 30px;background:#0a0f18;flex:none}
-.team{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#141d2d;border-radius:18px;padding:0 24px;flex:0 1 380px;border-top:5px solid var(--c)}
-.tname{font-family:Fredoka;font-size:38px;font-weight:700;color:var(--c)}
-.pts{font-family:Fredoka;font-weight:700;font-size:62px;min-width:1.4em;text-align:center}
+.match{display:flex;align-items:center;justify-content:center;gap:24px;flex:1 1 0;min-width:0}
+.tname{font-family:Fredoka;font-size:46px;font-weight:700;color:var(--c);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs{font-family:Fredoka;font-size:32px;font-weight:700;opacity:.65;flex:none}
+.many{gap:14px}.many .tname{font-size:32px}.many .vs{font-size:24px}
 .pm{background:#24304a;color:var(--ink);padding:4px 14px;font-size:26px}
 .jk{background:transparent;color:var(--dim);border:2px solid #34405a;font-size:18px;padding:4px 12px}
 .jk.on{background:var(--spark);color:#1a1300;border-color:var(--spark)}
@@ -272,8 +273,6 @@ const playing=()=>S.v!=="start"&&S.v!=="end";
 const mult=(t,r)=>1;
 const rp=(i,r)=>Object.entries(S.ok).filter(([k,a])=>+k.split("-")[0]===r&&a.includes(i)).length*mult(S.t[i],r);
 const tot=(t,upto)=>{const i=S.t.indexOf(t),u=upto??R.length;let s=0;for(let r=0;r<u;r++)s+=rp(i,r);return s};
-let revealed=false;
-const shown=t=>{const i=S.t.indexOf(t);if(S.v==="end"||S.v==="tb"||(S.v==="final"&&S.fin.done))return ft(t,i);if(S.v==="final")return tot(t);return tot(t,S.v==="score"&&revealed?R.length:S.r)};
 const tn=(t,i)=>esc(t.n||"Team "+(i+1));
 const dn=(t,i)=>{const n=tn(t,i);return /^(de|het|team)\s/i.test(n)?n:"De "+n};
 const cap=h=>h.replace(/^(<span[^>]*>)?de /,(m,x)=>(x||"")+"De ");
@@ -311,9 +310,7 @@ function runT(T){stopT();tT=T||S.secs;left=tT;paintT();tmr=setInterval(()=>{left
 function bar(){
  const h=$("hdr");
  if(!playing()&&S.v!=="end"){h.innerHTML="";return}
- h.innerHTML=`<button class="home" id="home" aria-label="Naar het startscherm">⌂ Start</button><button class="home fire" id="roastb">🔥 Roast!</button><button class="home" id="midb">🎆 12 uur</button>`+S.t.map((t,i)=>{const on=t.j===S.r&&playing(),used=t.j!==null&&!on;
-  return `<div class="team" style="--c:${COLS[i]}"><span class="tname">${tn(t,i)}</span><span class="pts">${shown(t)}</span>
-</div>`}).join("");
+ h.innerHTML=`<button class="home" id="home" aria-label="Naar het startscherm">⌂ Start</button><button class="home fire" id="roastb">🔥 Roast!</button><button class="home" id="midb">🎆 12 uur</button>`+`<div class="match${S.t.length>2?" many":""}">${S.t.map((t,i)=>`<span class="tname" style="--c:${COLS[i]}">${tn(t,i)}</span>`).join('<span class="vs">vs</span>')}</div>`;
 }
 function draw(){
  if(S.secs!==15&&S.secs!==30)S.secs=30;
@@ -368,18 +365,24 @@ function draw(){
   <div class="lbl">${r.est?"Wie zat er NIET het dichtst bij? Tik op die teams: geen punt, wel een roast":"Wie had het fout? Tik op dat team: geen punt, wel een roast"}</div>
   <div class="who">${S.t.map((t,i)=>{const bad=!(S.ok[S.r+"-"+S.q]||[]).includes(i);return `<button class="tg${bad?" bad":""}" style="--c:${COLS[i]}" data-ok="${i}" aria-pressed="${bad}">${bad?"✗ ":"✓ "}${tn(t,i)}</button>`}).join("")}</div>
   ${S.show?`<div class="burns">${S.t.map((t,i)=>(S.ok[S.r+"-"+S.q]||[]).includes(i)?"":`<p${S.lb===i?"":' class="old"'}>${fill(burnLine(i),{V:`<span style="color:${COLS[i]}">${dn(t,i)}</span>`})}</p>`).join("")}</div>`:""}</div></div>`:""}
-  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${!S.show?"Toon antwoord":S.q+1<qs.length?"Volgend antwoord":"Naar de tussenstand!"}</button></div>`;
+  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${!S.show?"Toon antwoord":S.q+1<qs.length?"Volgend antwoord":S.r+1<R.length?"Naar de tussenstand!":"Verder"}</button></div>`;
   S.lb=null;
  }else if(S.v==="score"){
-  const last=S.r+1>=R.length;revealed=false;bar();
+  if(S.r+1>=R.length){
+  rv.forEach(clearTimeout);rv=[];
+  stage.innerHTML=`<div class="kick">Na ronde ${S.r+1}: ${esc(r.n)}</div><div class="emoji" aria-hidden="true">🤫</div><h2 class="title st">De stand blijft geheim!</h2>
+  <p class="sub">Wie er wint, zie je pas na de finale. Daar zijn nog ${BONUS} bonuspunten te verdienen.</p>
+  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${S.shots?"Verder":"Op naar de finale!"}</button></div>`;
+  drum(calm?0:1.2);fwStart(.4);
+  }else{
   const sc=S.t.map((t,i)=>({i,old:tot(t,S.r),add:rp(i,S.r),now:tot(t,S.r+1)})),mx=Math.max(1,...sc.map(x=>x.now)),top=Math.max(...sc.map(x=>x.now)),lead=sc.filter(x=>x.now===top);
   stage.innerHTML=`<div class="kick">Na ronde ${S.r+1}: ${esc(r.n)}</div><h2 class="title st sc">De stand is…</h2>
   <div class="race">${sc.map(x=>`<div class="lane" style="--c:${COLS[x.i]}"><div class="ln">${tn(S.t[x.i],x.i)}<span class="plus" id="pl${x.i}">+${x.add}</span></div>
    <div class="trk"><div class="fill" id="fl${x.i}" style="width:${x.old/mx*100}%"></div><b class="cnt" id="ct${x.i}">${x.old}</b></div></div>`).join("")}</div>
   <h2 class="verdict" id="vd">${lead.length===sc.length?"Gelijke stand!":lead.length>1?"Gedeelde leiding!":cap(`<span style="color:${COLS[lead[0].i]}">${dn(S.t[lead[0].i],lead[0].i)}</span>`)+" staan voor!"}</h2>
   <div class="roast" id="ro">${roast(sc,S.r*3+5).map(l=>`<p class="hide">${l}</p>`).join("")}</div>
-  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">${last?"Op naar de finale!":"Volgende ronde"}</button></div>`;
-  reveal(sc,mx,lead);
+  <div class="nav"><button class="ghost" id="prev">Terug</button><button class="go" id="next">Volgende ronde</button></div>`;
+  reveal(sc,mx,lead);}
  }else if(S.v==="shot"){
   const sc=S.t.map((t,i)=>({i,add:rp(i,S.r)})),lo=Math.min(...sc.map(x=>x.add)),hi=Math.max(...sc.map(x=>x.add)),ls=sc.filter(x=>x.add===lo);
   const nm=i=>`<span style="color:${COLS[i]}">${dn(S.t[i],i)}</span>`;
@@ -389,7 +392,7 @@ function draw(){
   <div class="glasses" aria-hidden="true">${["🥃","🍻","🥃","🥂","🥃"].map((g,k)=>`<span style="animation-delay:${k*.15}s">${g}</span>`).join("")}</div>
   <h2 class="title shoot">${lo===hi?"PROOST!":"STRAFSHOT!"}</h2>
   <p class="sw2">${who}</p>
-  <p class="sub">${lo===hi?"Deze ronde gelijk gespeeld, dus iedereen proost mee.":`Scoorden deze ronde het minst (${lo} ${lo===1?"punt":"punten"}). Hup, achterover!`}</p>
+  <p class="sub">${lo===hi?"Deze ronde gelijk gespeeld, dus iedereen proost mee.":`Scoorden deze ronde het minst${S.r+1<R.length?` (${lo} ${lo===1?"punt":"punten"})`:""}. Hup, achterover!`}</p>
   ${lo===hi?"":`<p class="rl2">${fill(pick(DRINK,S.r*7+2),{V:ls.map(x=>nm(x.i)).join(" en ")})}</p>`}
   ${given.map(([k,v])=>{const lost=lo!==hi&&ls.some(x=>x.i===+k);return lost?`<p class="extra fail">🃏 Shotjes-joker MISLUKT! ${cap(nm(+k))} verloren zelf de ronde en drinken nu <b>dubbel</b>. Eigen schuld.</p>`:`<p class="extra">🃏 Shotjes-joker van ${nm(+k)} geslaagd: ${nm(v.to)} krijgen een EXTRA shotje!</p>`}).join("")}
   <p class="kid">Kinderen nemen een ranja-shotje. Ook schoon aan de haak.</p>
@@ -427,7 +430,7 @@ function draw(){
   <div class="podium">${[...sc].sort((a,b)=>b.s-a.s).map((x,k)=>`<div class="pd" style="--c:${COLS[x.i]};--h:${Math.max(18,x.s/mx*100)}%"><b>${x.s}</b><div class="col">${k===0&&w.length===1?"👑":k+1}</div><span>${tn(S.t[x.i],x.i)}</span></div>`).join("")}</div>
   <p class="sub">${w.length===1?`Met ${top} punten de beste familieleden van het jaar.`:`${cap(w.map(nm).join(" en "))} hebben allebei ${top} punten. Tijd voor een beslissende oliebol-eetwedstrijd?`}</p></div><div>
   <div class="roast" id="ro">${roast(S.t.map((t,i)=>({i,now:ft(t,i)})),11,1).map(l=>`<p class="hide">${l}</p>`).join("")}${S.shots&&w.length===1?`<p class="hide">🥃 Straf: ${cap(sc.filter(x=>x.s<top).map(x=>`<span style="color:${COLS[x.i]}">${dn(S.t[x.i],x.i)}</span>`).join(" en "))} schenken de rest van de nacht de shotjes in. Voor iedereen.</p>`:""}</div>
-  <div class="nav"><button class="ghost" id="prev">Terug</button>${w.length>1?`<button class="go" id="tbb">⚖️ Tiebreaker</button>`:""}<button class="go fire" id="rsb">🔥 Nog niet vertoonde roasts</button><button class="ghost" id="again">Opnieuw beginnen</button></div></div></div></div>`;
+  <div class="nav"><button class="ghost" id="prev">Terug</button>${w.length>1?`<button class="go" id="tbb" style="display:none">⚖️ Tiebreaker</button>`:""}<button class="go fire" id="rsb">🔥 Nog niet vertoonde roasts</button><button class="ghost" id="again">Opnieuw beginnen</button></div></div></div></div>`;
   grand(w.length===1);
  }
  dock();snap();fit();requestAnimationFrame(fit);kbFocus();
@@ -542,14 +545,14 @@ function reveal(sc,mx,lead){rv.forEach(clearTimeout);rv=[];const D=calm?0:1600;
  drum(D/1000);
  rv.push(setTimeout(()=>{crash();fwBurst();sc.forEach(x=>{const f=$("fl"+x.i),c=$("ct"+x.i),p=$("pl"+x.i);if(!f)return;p.classList.remove("hide");f.style.width=(x.now/mx*100)+"%";
   const t0=performance.now(),dur=calm?0:1200;(function up(t){const k=dur?Math.min(1,(t-t0)/dur):1;c.textContent=Math.round(x.old+(x.now-x.old)*k);if(k<1)requestAnimationFrame(up)})(t0)});
-  rv.push(setTimeout(()=>{if(!$("vd"))return;vd.classList.remove("hide");vd.classList.add("boom");lead.length<sc.length&&lead.forEach(x=>$("fl"+x.i)?.parentNode.classList.add("crown"));revealed=true;bar();
+  rv.push(setTimeout(()=>{if(!$("vd"))return;vd.classList.remove("hide");vd.classList.add("boom");lead.length<sc.length&&lead.forEach(x=>$("fl"+x.i)?.parentNode.classList.add("crown"));
   const ps=[...document.querySelectorAll("#ro p")];ps.forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");if(k===1&&lead.length<sc.length)sad()},calm?0:900+k*1600)))},calm?0:1300))},D))}
 function finReveal(){if(!S.t.some((t,i)=>num(S.fin.g[i])!==null)){const g=$("g0");g&&g.focus();return}
  stopT();const b=$("rev");if(b){b.disabled=true;b.textContent="Spanning…"}drum(calm?0:2.2);
  rv.forEach(clearTimeout);rv=[];rv.push(setTimeout(()=>{S.fin.done=1;crash();fwBurst();confetti(160);draw()},calm?0:2300))}
 function grand(one){rv.forEach(clearTimeout);rv=[];const cdn=$("cdn");let n=3;
  const step=()=>{if(!$("cdn"))return;if(n>0){cdn.textContent=n;cdn.classList.remove("pop");void cdn.offsetWidth;cdn.classList.add("pop");tone(n===1?880:660,.25,.25,"triangle");n--;rv.push(setTimeout(step,calm?0:1000))}
-  else{drum(calm?0:1.6);rv.push(setTimeout(()=>{if(!$("win"))return;$("cd").classList.add("hide");$("cd").style.display="none";const w=$("win");w.style.display="";w.classList.remove("hide");fit();w.classList.add("boom");crash();confetti(320);fwStart(2);
+  else{drum(calm?0:1.6);rv.push(setTimeout(()=>{if(!$("win"))return;$("cd").classList.add("hide");$("cd").style.display="none";const w=$("win");w.style.display="";w.classList.remove("hide");if($("tbb"))$("tbb").style.display="";fit();w.classList.add("boom");crash();confetti(320);fwStart(2);
    [...document.querySelectorAll("#ro p")].forEach((p,k)=>rv.push(setTimeout(()=>{p.classList.remove("hide");p.classList.add("slam");if(k===1&&one)sad()},calm?0:1600+k*1700)))},calm?0:1700))}};
  step()}
 let roastSnd=-1;
